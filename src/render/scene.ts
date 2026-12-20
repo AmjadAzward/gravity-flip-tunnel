@@ -1,0 +1,227 @@
+import { tier } from './quality'
+import {
+  WebGLRenderer,
+  Scene,
+  PerspectiveCamera,
+  Fog,
+  InstancedMesh,
+  PlaneGeometry,
+  MeshBasicMaterial,
+  Object3D,
+  Color,
+} from 'three'
+const canvas = document.querySelector('canvas')!
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault()
+  window.dispatchEvent(new Event('blur'))
+  const dialog = document.createElement('dialog')
+  dialog.textContent = 'Graphics interrupted. Reload to restart.'
+  document.body.append(dialog)
+  dialog.showModal()
+})
+canvas.addEventListener('webglcontextrestored', () => location.reload())
+const gl = canvas.getContext('webgl2', { powerPreference: 'high-performance', antialias: false })
+if (!gl) {
+  document.body.textContent =
+    'This tunnel needs WebGL 2. Enable hardware acceleration or try another browser.'
+  throw Error('WebGL unavailable')
+}
+const renderer = new WebGLRenderer({ canvas, context: gl })
+export const scene = new Scene(),
+  camera = new PerspectiveCamera(76, 1, 0.1, 125)
+scene.background = new Color(0x060519)
+const fog = (scene.fog = new Fog(0x060519, 9, 93))
+export function resize() {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, tier === 3 ? 2 : 1))
+  renderer.setSize(innerWidth, innerHeight)
+  camera.aspect = innerWidth / innerHeight
+  camera.updateProjectionMatrix()
+}
+resize()
+addEventListener('resize', resize)
+const n = 16,
+  rows = 29,
+  dummy = new Object3D(),
+  material = new MeshBasicMaterial()
+const tileMaterial = material.clone()
+tileMaterial.onBeforeCompile = (shader) => {
+  shader.vertexShader =
+    'varying vec2 tileUV;\n' +
+    shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n tileUV=uv;')
+  shader.fragmentShader =
+    'varying vec2 tileUV;\n' +
+    shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      `
+ #include <color_fragment>
+ vec2 edge=min(tileUV,1.-tileUV);
+ float rail=exp(-edge.x*22.);
+ float rim=exp(-edge.y*55.);
+ diffuseColor.rgb+=vec3(.04,.04,.32)*(rail+rim)*.6;
+ `,
+    )
+}
+const tiles = new InstancedMesh(new PlaneGeometry(), tileMaterial, n * rows * 3)
+tiles.frustumCulled = false
+scene.add(tiles)
+const color = new Color()
+for (let j = 0; j < rows; j++)
+  for (let i = 0; i < n; i++) {
+    const a = (i * 2 * Math.PI) / n
+    dummy.rotation.set(-Math.PI / 2, 0, a, 'ZXY')
+    for (let k = 0; k < 3; k++) {
+      const idx = (j * n + i) * 3 + k
+      const x = k === 1 ? -0.98 : 0
+      dummy.position.set(
+        (k ? 4.99 : 5) * Math.sin(a) + x * Math.cos(a),
+        -(k ? 4.99 : 5) * Math.cos(a) + x * Math.sin(a),
+        -j * 4 + (k === 2 ? 1.97 : 0),
+      )
+      dummy.scale.set(k === 1 ? (i % 2 === 0 ? 0.085 : 0.032) : 1.99, k === 2 ? 0.085 : 4, 1)
+      dummy.updateMatrix()
+      tiles.setMatrixAt(idx, dummy.matrix)
+      tiles.setColorAt(
+        idx,
+        color.setHex(
+          k === 0
+            ? i % 2
+              ? 0x121037
+              : 0x191244
+            : k === 1
+              ? i % 4 === 0
+                ? 0x49faff
+                : i % 2 === 0
+                  ? 0xe341ff
+                  : 0x6453ff
+              : j % 4
+                ? 0x584cbc
+                : 0xe445ff,
+        ),
+      )
+    }
+  }
+export function draw(distance: number) {
+  tiles.position.z = distance % 16
+  renderer.render(scene, camera)
+}
+import { BoxGeometry, SphereGeometry, Mesh, AdditiveBlending } from 'three'
+import { Run, gap } from '../game/run'
+const sphere = new SphereGeometry(1, 24, 16)
+const player = new Mesh(sphere, new MeshBasicMaterial({ color: 0xf3ffff }))
+player.scale.setScalar(0.42)
+const hazard = material.clone()
+hazard.onBeforeCompile = (shader) => {
+  shader.vertexShader =
+    'varying vec2 panel;\n' +
+    shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n panel=uv;')
+  shader.fragmentShader =
+    'varying vec2 panel;\n' +
+    shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      `
+ #include <color_fragment>
+ vec2 border=min(panel,1.-panel);
+ float edge=min(border.x,border.y);
+ float glow=exp(-20.*edge);
+ float chevron=abs(panel.y-.42-.6*abs(panel.x-.5));
+ float stripe=(1.-smoothstep(.05,.08,chevron))*step(.19,border.x);
+ diffuseColor.rgb=diffuseColor.rgb*(.38+glow)+vec3(1.,.22,.13)*(glow+stripe);
+ `,
+    )
+}
+const walls = new InstancedMesh(new BoxGeometry(1.58, 2, 1.4), hazard, 96)
+const gems = new InstancedMesh(sphere, material, 6)
+const halo = new InstancedMesh(
+  sphere,
+  new MeshBasicMaterial({
+    transparent: true,
+    opacity: 0.16,
+    blending: AdditiveBlending,
+    depthWrite: false,
+  }),
+  21,
+)
+scene.add(player, walls, gems, halo)
+walls.frustumCulled = gems.frustumCulled = halo.frustumCulled = false
+const cyan = new Color(0x00edff),
+  gold = new Color(0xffd943)
+const palettes = [0xffffff, 0xff68e0, 0x69ffcc, 0xffad53].map((c) => new Color(c))
+function glow(y: number, z: number, c: Color, h: number) {
+  for (let j = 0; j < 3; j++) {
+    dummy.position.set(0, y, z)
+    dummy.scale.setScalar(0.5 + j * 0.14)
+    dummy.updateMatrix()
+    halo.setMatrixAt(h, dummy.matrix)
+    halo.setColorAt(h++, c)
+  }
+  return h
+}
+
+const trail = new InstancedMesh(sphere, halo.material, 14)
+const meshes = [walls, gems, halo, trail]
+trail.frustumCulled = false
+scene.add(trail)
+export function render(run: Run, alpha: number, reduced = false, menu = false) {
+  const d = Math.max(0, run.distance + ((alpha - 1) * run.speed) / 60)
+  const yNow = run.previous + (run.y - run.previous) * alpha
+  tiles.count = (tier < 2 ? 20 : rows) * n * 3
+  fog.far = tier < 2 ? 60 : 93
+  camera.fov = 76 + (run.speed - 18) * 0.55
+  camera.rotation.z = reduced ? 0 : menu ? 0.25 * Math.sin(d * 0.015) : 0.035 * Math.sin(d * 0.045)
+  camera.updateProjectionMatrix()
+  player.position.set(0, yNow, -10)
+  camera.position.y = yNow * (menu ? 0.67 : 0.24)
+  let w = 0,
+    g = 0,
+    h = 0
+  dummy.rotation.set(0, 0, 0)
+  h = glow(yNow, -10, cyan, h)
+  trail.count = tier && !reduced ? 14 : 0
+  for (let i = 0; i < trail.count; i++) {
+    dummy.position.set(0, run.history[(run.ticks + 180 - i) % 180], -10 + i * 0.21)
+    dummy.scale.setScalar(0.34 - i * 0.022)
+    dummy.updateMatrix()
+    trail.setMatrixAt(i, dummy.matrix)
+    trail.setColorAt(i, cyan)
+  }
+  const start = Math.max(0, Math.floor((d - 42) / gap))
+  for (let i = start; i < start + 6; i++) {
+    const z = d - 42 - i * gap - 10,
+      mask = run.mask(i)
+    if (z > 1 || z < -fog.far) continue
+    if (!run.collected(i)) {
+      const y = mask & 1 ? 4.42 : -4.42
+      h = glow(y, z, gold, h)
+      dummy.scale.setScalar(0.36)
+      dummy.updateMatrix()
+      gems.setMatrixAt(g, dummy.matrix)
+      gems.setColorAt(g++, gold)
+    }
+    dummy.scale.set(1, 1, 1)
+    for (let j = 0; j < n; j++)
+      if (mask & (1 << j)) {
+        const a = (j * Math.PI) / 8
+        dummy.position.set(4 * Math.sin(a), -4 * Math.cos(a), z)
+        dummy.rotation.z = a
+        dummy.updateMatrix()
+        walls.setMatrixAt(w, dummy.matrix)
+        walls.setColorAt(w++, color.setHex(j % 2 ? 0xd41257 : 0xff2858))
+      }
+  }
+  walls.count = w
+  gems.count = g
+  halo.count = h
+  for (const mesh of meshes) {
+    mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+  }
+  const theme = Math.floor(run.score / 500) % palettes.length
+  tiles.material.color
+    .lerpColors(
+      palettes[theme],
+      palettes[(theme + 1) % palettes.length],
+      Math.max(0, ((run.score % 500) - 400) / 100),
+    )
+    .multiplyScalar(0.96 + 0.04 * Math.sin(d * 0.4))
+  draw(d)
+}

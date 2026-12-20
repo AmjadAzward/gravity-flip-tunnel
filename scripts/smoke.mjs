@@ -1,0 +1,60 @@
+import { chromium } from 'playwright'
+import { preview } from 'vite'
+const server = await preview({ preview: { host: '127.0.0.1', port: 4199 } })
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME,
+  args: ['--enable-unsafe-swiftshader'],
+})
+try {
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 } })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (e) => {
+    if (e.type() === 'error') errors.push(e.text())
+  })
+  await page.route('**/api/**', (route) =>
+    route.fulfill({ json: { rank: 1, id: 'test', rows: [] } }),
+  )
+  await page.goto(server.resolvedUrls.local[0])
+  await page.waitForTimeout(400)
+  await page.screenshot({ path: '/tmp/tunnel.png' })
+  for (const [width, height] of [
+    [320, 568],
+    [1024, 620],
+    [740, 360],
+    [390, 800],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.waitForTimeout(140)
+    await page.screenshot({ path: '/tmp/test' + width + '.png' })
+  }
+  await page.click('#leaders')
+  await page.click('#back')
+  await page.click('#daily')
+  await page.click('#play')
+  await page.keyboard.press('Space')
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await page.click('#paused')
+  await page.keyboard.press('Space')
+  await page.waitForSelector('#retry', { timeout: 45000 })
+  await page.waitForSelector('#save[href]')
+  const size = await page.evaluate(async () => {
+    const image = new Image()
+    image.src = document.querySelector('#save').href
+    await image.decode()
+    return [image.width, image.height].join('x')
+  })
+  if (size !== '1200x630') throw Error(size)
+  await page.click('#retry')
+  await page.waitForSelector('#hud')
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true))
+  await page.reload()
+  await page.context().setOffline(true)
+  await page.reload()
+  await page.waitForSelector('#play')
+  if (errors.length) throw Error(errors.join('\n'))
+  console.log('Browser OK')
+} finally {
+  await browser.close()
+  server.httpServer.close()
+}

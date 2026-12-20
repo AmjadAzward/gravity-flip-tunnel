@@ -1,0 +1,146 @@
+import { load, submit } from './ui/leaderboard'
+import { card } from './ui/share'
+import { Replay, pilot } from './game/replay'
+import { query } from './render/quality'
+
+import { Run } from './game/run'
+import { render } from './render/scene'
+import { sample } from './render/quality'
+import { el, show, mode, reduced, refresh, bestKey } from './ui/menu'
+import { music, tone, unlock } from './audio/synth'
+import { read, save } from './utils/storage'
+const replay = new Replay(),
+  clip = query.get('clip') === '1'
+type State = 'leaderboard' | 'replay' | 'menu' | 'playing' | 'paused' | 'gameover'
+let record = '0'
+let state: State = 'menu',
+  run = new Run(),
+  last = 0,
+  acc = 0
+function enter(next: State) {
+  state = next
+  show('board', state === 'leaderboard')
+  show('card', state === 'gameover')
+  show('menu', state === 'menu')
+  show('hud', state === 'playing' && !clip)
+  show('replay', state === 'replay' && !clip)
+  show('settings', state !== 'replay')
+  show('paused', state === 'paused')
+  if (state === 'menu') refresh()
+}
+function action() {
+  if (!el('options').hidden) return
+  if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur()
+  unlock()
+  if (state === 'menu' || state === 'gameover') {
+    run = new Run(mode)
+    record = read(bestKey(mode, run.date), '0')
+    enter('playing')
+  } else if (state === 'paused') enter('playing')
+  else if (state === 'playing') {
+    run.flip()
+    tone(220, 740)
+  }
+}
+function pause() {
+  if (state === 'playing') enter('paused')
+}
+addEventListener('blur', pause)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause()
+  last = performance.now()
+})
+el('settings').onclick = () => {
+  pause()
+  show('options', true)
+  el('options').focus()
+  show('settings', false)
+}
+el('close').onclick = () => {
+  show('options', false)
+  show('settings', true)
+}
+el('leaders').onclick = () => {
+  enter('leaderboard')
+  void load(mode)
+}
+el('back').onclick = () => enter('menu')
+el('retry').onclick = action
+el('home').onclick = () => {
+  run = new Run()
+  enter('menu')
+}
+el('play').onclick = el('paused').onclick = action
+addEventListener('pointerdown', (e) => {
+  if ((e.target as Element).closest('button,section,nav') || !el('options').hidden) return
+  action()
+})
+addEventListener('keydown', (e) => {
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.key === 'Tab' || !el('options').hidden)
+    return
+  if (
+    e.target instanceof HTMLButtonElement &&
+    e.target.matches(':focus-visible') &&
+    ['Enter', ' '].includes(e.key)
+  )
+    return
+  e.preventDefault()
+  action()
+})
+function tick() {
+  if (state === 'menu') {
+    if (!reduced()) pilot(run)
+    return
+  }
+  if (state === 'replay') {
+    if (replay.advance(run)) {
+      card(run)
+      void submit(run)
+      enter('gameover')
+    }
+    return
+  }
+  if (state !== 'playing') return
+  run.step()
+  replay.record(run)
+  music(run.ticks)
+  if (run.event) tone(240 * run.combo, 330 * run.combo)
+  if (run.ticks % 4 === 1) {
+    el('points').textContent = String(run.score)
+    el('stats').textContent = '×' + run.combo + '   ·   Best ' + record
+  }
+  if (run.dead) {
+    tone(170, 22, 0.5, 0.2)
+    const key = bestKey(mode, run.date)
+    if (run.score > Number(read(key))) save(key, String(run.score))
+    enter('replay')
+    if (!reduced() && !clip) document.querySelector('canvas')!.classList.add('impact')
+  }
+}
+function frame(t: number) {
+  sample(t)
+  acc += Math.min(100, t - last) * 0.06
+  last = t
+  while (acc >= 1) {
+    tick()
+    acc--
+  }
+  render(
+    run,
+    state === 'replay'
+      ? 1 + replay.cursor - run.ticks
+      : state === 'paused' || state === 'gameover'
+        ? 1
+        : acc,
+    reduced() || clip,
+    state === 'menu',
+  )
+  requestAnimationFrame(frame)
+}
+document.querySelector('canvas')!.onanimationend = (e) =>
+  (e.target as Element).classList.remove('impact')
+el('loading').remove()
+enter('menu')
+requestAnimationFrame(frame)
+if (import.meta.env.PROD && 'serviceWorker' in navigator)
+  void navigator.serviceWorker.register('/sw.js').catch(() => {})
