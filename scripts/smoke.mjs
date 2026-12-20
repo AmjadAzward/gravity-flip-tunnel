@@ -24,7 +24,9 @@ try {
         ]
     return route.fulfill({ json: { rank: 1, id: 'test', rows } })
   })
+  await page.addInitScript(() => localStorage.setItem('gft:mode', 'sprint'))
   await page.goto(server.resolvedUrls.local[0])
+  await page.waitForSelector('#endless[aria-pressed=true]')
   await page.waitForTimeout(400)
   await page.screenshot({ path: '/tmp/tunnel.png' })
   for (const [width, height] of [
@@ -80,6 +82,7 @@ try {
   await page.context().setOffline(true)
   await page.reload()
   await page.waitForSelector('#play')
+  await page.waitForSelector('#endless[aria-pressed=true]')
   await page.click('#openGoals')
   if ((await page.innerText('#xp')) !== earned) throw Error('XP lost on reload')
   // Run a whole Sprint using controlled 100 ms frames and capture the platform share payload.

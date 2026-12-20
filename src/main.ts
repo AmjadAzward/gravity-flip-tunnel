@@ -119,6 +119,7 @@ el('boardPlay').onclick = () => {
 el('back').onclick = () => enter('menu')
 el('retry').onclick = action
 el('home').onclick = () => {
+  selectMode('endless')
   run = new Run()
   enter('menu')
 }

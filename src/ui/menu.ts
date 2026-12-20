@@ -8,13 +8,7 @@ export const el = (id: string) => document.getElementById(id)!
 export const show = (id: string, visible: boolean) => (el(id).hidden = !visible)
 export const bestKey = (mode: Mode, date: string) => (mode === 'daily' ? date : mode)
 export const challenge = challengeTarget(query.get('sprint'))
-const savedMode = read('mode')
-export let mode: Mode =
-  challenge !== null || savedMode === 'sprint'
-    ? 'sprint'
-    : savedMode === 'daily'
-      ? 'daily'
-      : 'endless'
+export let mode: Mode = challenge === null ? 'endless' : 'sprint'
 export let ghostEnabled = read('ghostEnabled', 'true') === 'true'
 el('ghostSwitch').onclick = () => {
   ghostEnabled = !ghostEnabled
@@ -71,7 +65,6 @@ export function refresh() {
 }
 export function selectMode(choice: Mode) {
   mode = choice
-  save('mode', mode)
   refresh()
 }
 for (const choice of ['daily', 'endless', 'sprint'] as const)
