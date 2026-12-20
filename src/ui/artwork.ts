@@ -14,11 +14,11 @@ export function artwork(score = '', subtitle = 'ONE TAP   /   FLIP GRAVITY') {
     c.moveTo(210, 0)
     c.lineTo(740, 0)
     c.stroke()
-    c.beginPath()
-    for (let j = 0; j <= 16; j++)
-      c.lineTo(380 * Math.cos((j * Math.PI) / 8), 380 * Math.sin((j * Math.PI) / 8))
-    c.stroke()
   }
+  c.beginPath()
+  for (let j = 0; j <= 16; j++)
+    c.lineTo(380 * Math.cos((j * Math.PI) / 8), 380 * Math.sin((j * Math.PI) / 8))
+  c.stroke()
   c.transform(1, 0, -0.14, 1, 0, 0)
   c.textAlign = 'center'
   c.shadowBlur = 24

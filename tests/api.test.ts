@@ -21,6 +21,7 @@ test('reject invalid data and methods without calling Supabase', async () => {
   expect(other.statusCode).toEqual(405)
 })
 test('top scores and tied rank use the selected day', async () => {
+  vi.stubEnv('DATABASE_URL', '')
   vi.stubEnv('SUPABASE_URL', 'https://example.test')
   vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'test')
   const fetch = vi.fn(async (_url: unknown, init?: RequestInit) =>

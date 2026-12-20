@@ -1,14 +1,14 @@
 import { initMissions, reward } from './ui/missions'
 import { feedback } from './ui/feedback'
-import { load, submit } from './ui/leaderboard'
+import { load, submit, boardMode } from './ui/leaderboard'
 import { card } from './ui/share'
 import { Replay, pilot } from './game/replay'
-import { query } from './render/quality'
+import { query, resetSample, sample } from './render/quality'
 
 import { Run } from './game/run'
 import { render } from './render/scene'
-import { sample } from './render/quality'
-import { el, show, mode, reduced, refresh, bestKey } from './ui/menu'
+
+import { el, show, mode, reduced, refresh, bestKey, selectMode } from './ui/menu'
 import { music, tone, unlock } from './audio/synth'
 import { read, save } from './utils/storage'
 const replay = new Replay(),
@@ -19,7 +19,12 @@ let state: State = 'menu',
   run = new Run(),
   last = 0,
   acc = 0
+let dirty = true
+addEventListener('resize', () => {
+  dirty = true
+})
 function enter(next: State) {
+  dirty = true
   state = next
   show('board', state === 'leaderboard')
   show('card', state === 'gameover')
@@ -62,13 +67,22 @@ el('settings').onclick = () => {
   el('options').focus()
   show('settings', false)
 }
+el('missions').addEventListener('close', () => {
+  dirty = true
+})
 el('close').onclick = () => {
+  dirty = true
   show('options', false)
   show('settings', true)
 }
 el('leaders').onclick = () => {
   enter('leaderboard')
   void load(mode)
+}
+el('boardPlay').onclick = () => {
+  selectMode(boardMode)
+  enter('menu')
+  action()
 }
 el('back').onclick = () => enter('menu')
 el('retry').onclick = action
@@ -83,6 +97,10 @@ addEventListener('pointerdown', (e) => {
 })
 addEventListener('keydown', (e) => {
   if (el('missions').hasAttribute('open')) return
+  if (state === 'leaderboard' && e.key === 'Escape' && el('options').hidden) {
+    enter('menu')
+    return
+  }
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.key === 'Tab' || !el('options').hidden)
     return
   if (
@@ -122,9 +140,21 @@ function tick() {
   }
 }
 function frame(t: number) {
-  sample(t)
-  acc += Math.min(100, t - last) * 0.06
+  requestAnimationFrame(frame)
+  const moving =
+    state === 'playing' ||
+    state === 'replay' ||
+    (state === 'menu' && !reduced() && el('options').hidden && !el('missions').hasAttribute('open'))
+  const elapsed = Math.min(100, Math.max(0, t - last))
   last = t
+  if (!moving) {
+    resetSample()
+    if (!dirty) return
+  } else {
+    sample(t)
+    acc += elapsed * 0.06
+  }
+  dirty = false
   while (acc >= 1) {
     tick()
     acc--
@@ -140,7 +170,6 @@ function frame(t: number) {
     state === 'menu',
     clip,
   )
-  requestAnimationFrame(frame)
 }
 document.querySelector('canvas')!.onanimationend = (e) =>
   (e.target as Element).classList.remove('impact')

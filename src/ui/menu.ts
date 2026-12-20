@@ -42,12 +42,12 @@ export function refresh() {
   show('reset', mode === 'daily')
   el('reset').textContent = 'Resets in ' + left
 }
-for (const choice of ['daily', 'endless'] as const)
-  el(choice).onclick = () => {
-    mode = choice
-    save('mode', mode)
-    refresh()
-  }
+export function selectMode(choice: Mode) {
+  mode = choice
+  save('mode', mode)
+  refresh()
+}
+for (const choice of ['daily', 'endless'] as const) el(choice).onclick = () => selectMode(choice)
 setInterval(() => {
   if (!el('menu').hidden) refresh()
 }, 1000)

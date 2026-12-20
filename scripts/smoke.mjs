@@ -12,9 +12,18 @@ try {
   page.on('console', (e) => {
     if (e.type() === 'error') errors.push(e.text())
   })
-  await page.route('**/api/**', (route) =>
-    route.fulfill({ json: { rank: 1, id: 'test', rows: [] } }),
-  )
+  let offline = false
+  await page.route('**/api/**', (route) => {
+    if (offline) return route.fulfill({ headers: { 'X-Offline': '1' }, json: {} })
+    const rows = route.request().url().includes('mode=daily')
+      ? []
+      : [
+          { id: 'a', score: 500, name: 'Pilot A', survivalMs: 9000 },
+          { id: 'b', score: 500, name: 'Pilot B', survivalMs: 9900 },
+          { id: 'c', score: 100, name: 'Pilot C', survivalMs: 3500 },
+        ]
+    return route.fulfill({ json: { rank: 1, id: 'test', rows } })
+  })
   await page.goto(server.resolvedUrls.local[0])
   await page.waitForTimeout(400)
   await page.screenshot({ path: '/tmp/tunnel.png' })
@@ -32,6 +41,15 @@ try {
   if ((await page.locator('#goals progress').count()) !== 3) throw Error('Missing missions')
   await page.click('#dismiss')
   await page.click('#leaders')
+  await page.waitForSelector('#rows li')
+  const ranks = await page.locator('#rows li span:first-child').allTextContents()
+  if (ranks.join() !== '#1,#1,#3') throw Error('Tie ranking')
+  await page.click('#today')
+  await page.waitForSelector('#emptyTitle')
+  offline = true
+  await page.click('#reloadBoard')
+  await page.getByText('Offline · This device').waitFor()
+  offline = false
   await page.click('#back')
   await page.click('#daily')
   await page.click('#play')

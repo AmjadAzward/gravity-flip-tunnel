@@ -1,4 +1,4 @@
-import { tier } from './quality'
+import { tier, pixelRatio } from './quality'
 import {
   WebGLRenderer,
   TorusGeometry,
@@ -33,8 +33,13 @@ export const scene = new Scene(),
 scene.background = new Color(0x060519)
 const fog = (scene.fog = new Fog(0x060519, 9, 93))
 export function resize() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, tier === 3 ? 2 : 1))
-  renderer.setSize(innerWidth, innerHeight)
+  const ratio = pixelRatio(innerWidth, innerHeight, devicePixelRatio)
+  if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio)
+  if (
+    canvas.width !== Math.floor(innerWidth * ratio) ||
+    canvas.height !== Math.floor(innerHeight * ratio)
+  )
+    renderer.setSize(innerWidth, innerHeight)
   camera.aspect = innerWidth / innerHeight
   camera.updateProjectionMatrix()
 }
@@ -105,10 +110,12 @@ export function draw(distance: number) {
   tiles.position.z = distance % 16
   renderer.render(scene, camera)
 }
-import { BoxGeometry, SphereGeometry, Mesh, AdditiveBlending } from 'three'
+import { BoxGeometry, CircleGeometry, Mesh, AdditiveBlending } from 'three'
 import { Run, gap } from '../game/run'
-const sphere = new SphereGeometry(1, 24, 16)
-const player = new Mesh(sphere, new MeshBasicMaterial({ color: 0xf3ffff }))
+// Unlit round objects face the camera. A disc has the same silhouette as a sphere.
+const disc = new CircleGeometry(1, 32)
+const particle = new CircleGeometry(1, 16)
+const player = new Mesh(disc, new MeshBasicMaterial({ color: 0xf3ffff }))
 player.scale.setScalar(0.42)
 const hazard = material.clone()
 hazard.onBeforeCompile = (shader) => {
@@ -131,9 +138,9 @@ hazard.onBeforeCompile = (shader) => {
     )
 }
 const walls = new InstancedMesh(new BoxGeometry(1.58, 2, 1.4), hazard, 96)
-const gems = new InstancedMesh(sphere, material, 6)
+const gems = new InstancedMesh(disc, material, 6)
 const halo = new InstancedMesh(
-  sphere,
+  particle,
   new MeshBasicMaterial({
     transparent: true,
     opacity: 0.16,
@@ -158,7 +165,7 @@ function glow(y: number, z: number, c: Color, h: number) {
   return h
 }
 
-const trail = new InstancedMesh(sphere, halo.material, 14)
+const trail = new InstancedMesh(particle, halo.material, 14)
 const mint = new Color(0x48ffad)
 const ring = new Mesh(new TorusGeometry(0.75, 0.045, 6, 48), new MeshBasicMaterial({ color: mint }))
 const sparks = new InstancedMesh(new BoxGeometry(0.085, 0.34, 0.09), ring.material, 24)
@@ -177,7 +184,7 @@ export function render(run: Run, alpha: number, reduced = false, menu = false, c
     reduced || clip ? 0 : menu ? 0.25 * Math.sin(d * 0.015) : 0.035 * Math.sin(d * 0.045)
   camera.updateProjectionMatrix()
   player.position.set(0, yNow, -10)
-  const compactMenu = menu && camera.aspect < 1 && innerHeight < 680
+  const compactMenu = menu && camera.aspect < 1 && canvas.height / renderer.getPixelRatio() < 680
   camera.position.y = yNow * (compactMenu ? 0.81 : menu ? 0.67 : 0.24) - (compactMenu ? 0.6 : 0)
   let w = 0,
     g = 0,
@@ -240,6 +247,7 @@ export function render(run: Run, alpha: number, reduced = false, menu = false, c
   gems.count = g
   halo.count = h
   for (const mesh of meshes) {
+    if (!mesh.count) continue
     mesh.instanceMatrix.needsUpdate = true
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
   }

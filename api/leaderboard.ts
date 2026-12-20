@@ -1,3 +1,4 @@
+import { topScores } from '../server/neon.js'
 import { database, send, rank, type Request, type Response } from '../server/db.js'
 export default async function leaderboard(req: Request, res: Response) {
   if (req.method !== 'GET') return send(res, 405, { error: 'GET required' })
@@ -13,6 +14,13 @@ export default async function leaderboard(req: Request, res: Response) {
     return send(res, 400, { error: 'Invalid query' })
   const date = scope === 'today' ? new Date().toISOString().slice(0, 10) : null
   try {
+    const cache =
+      score === null ? 'public, s-maxage=15, stale-while-revalidate=60' : 'private, no-store'
+    if (process.env.DATABASE_URL) {
+      const data = await topScores(process.env.DATABASE_URL, mode, date, score)
+      res.setHeader('Cache-Control', cache)
+      return send(res, 200, data)
+    }
     const db = database()
     let query = db
       .from('scores')
@@ -29,7 +37,7 @@ export default async function leaderboard(req: Request, res: Response) {
       .limit(50)
     if (error) throw error
     const position = score === null ? undefined : await rank(db, mode, date, Number(score))
-    res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=60')
+    res.setHeader('Cache-Control', cache)
     send(res, 200, { rows: data, rank: position })
   } catch {
     send(res, 503, { error: 'Offline' })

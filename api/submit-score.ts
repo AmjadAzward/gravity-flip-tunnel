@@ -1,3 +1,4 @@
+import { insertScore } from '../server/neon.js'
 import { database, send, rank, type Request, type Response } from '../server/db.js'
 import { validate } from '../server/validation.js'
 const clients = new Map<string, { until: number; count: number }>()
@@ -17,6 +18,8 @@ export default async function submit(req: Request, res: Response) {
   const row = validate(req.body)
   if (!row) return send(res, 400, { error: 'Invalid run or nickname' })
   try {
+    if (process.env.DATABASE_URL)
+      return send(res, 200, await insertScore(process.env.DATABASE_URL, row))
     const db = database()
     const { data, error } = await db.from('scores').insert(row).select('id').single()
     if (error) throw error

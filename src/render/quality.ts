@@ -8,13 +8,24 @@ let setting = 'Auto',
   frames = 0,
   start = 0,
   good = 0
+export function pixelRatio(width: number, height: number, dpr: number) {
+  const budget = tier === 3 ? 2000000 : tier === 2 ? 1200000 : tier === 1 ? 850000 : 560000
+  const max = setting === 'High' ? 2 : Math.sqrt(budget / (width * height))
+  return Math.min(dpr, tier === 3 ? 2 : 1, Math.max(0.65, max))
+}
+export function resetSample() {
+  frames = 0
+  start = 0
+  good = 0
+}
 export function quality(value: string) {
   setting = value
   tier = value === 'Low' ? 0 : value === 'Medium' ? 1 : 3
-  good = 0
+  resetSample()
   dispatchEvent(new Event('resize'))
 }
 export function sample(now: number) {
+  if (!start) start = now
   frames++
   if (now - start < 1500) return
   const fps = (frames * 1000) / (now - start)

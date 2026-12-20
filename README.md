@@ -7,7 +7,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-WebGL_2-6841DA?style=for-the-badge&logo=threedotjs&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-AD3CCE?style=for-the-badge&logo=vite&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-Postgres-087F66?style=for-the-badge&logo=supabase&logoColor=white)
+![Neon](https://img.shields.io/badge/Neon-Postgres-087F66?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-Live-11122E?style=for-the-badge&logo=vercel&logoColor=white)
 
 </div>
@@ -44,7 +44,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open the address Vite prints. Local scores, preferences and gameplay work without Supabase.
+Open the address Vite prints. Local scores, preferences and gameplay work without a database.
 
 | Command | Purpose |
 | --- | --- |
@@ -56,15 +56,18 @@ Open the address Vite prints. Local scores, preferences and gameplay work withou
 
 ## Leaderboard
 
-Create a Supabase project and run [schema.sql](supabase/schema.sql) once in the SQL Editor. Row level security allows public reads. The [server functions](api/) validate submissions and write scores. Nicknames and scores are public.
+Production uses Neon Postgres. Daily shows the top 50 runs for the current UTC day. Endless shows the top 50 across all time. Tied scores share a rank. Set a nickname in Settings before playing. If the server is unavailable, the board shows up to ten local runs per mode and Daily date. Local runs are not uploaded retroactively.
+
+For your own deployment, create a Neon or Supabase database and run [schema.sql](supabase/schema.sql) once in its SQL editor. Use DATABASE_URL for Neon or both Supabase variables for Supabase. Row level security allows public reads. The [server functions](api/) validate submissions and write scores. Nicknames and scores are public.
 
 | Variable | Where to set it |
 | --- | --- |
 | `VITE_SITE_URL` | Public HTTPS origin for sharing and link previews |
+| `DATABASE_URL` | Server only, Neon connection string from the Vercel integration |
 | `SUPABASE_URL` | Server only, the Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only, the service role key |
 
-Set these in `.env.local` for development and in Vercel for production. Keep the service key out of Git and never give it a `VITE_` prefix. Restart Vite or redeploy after changing variables. Without database credentials, the game displays an offline notice for global rankings.
+Set these in `.env.local` for development and in Vercel for production. Keep credentials out of Git and never give it a `VITE_` prefix. Restart Vite or redeploy after changing variables. Without database credentials, the game displays an offline notice for global rankings.
 
 ## Deployment
 

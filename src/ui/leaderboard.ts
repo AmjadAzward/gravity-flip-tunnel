@@ -1,71 +1,126 @@
 import { api } from '../net/api'
-import { el, nickname, bestKey } from './menu'
+import { el, nickname, bestKey, show } from './menu'
 import { save, read } from '../utils/storage'
 import type { Run } from '../game/run'
 import { today, type Mode } from '../game/rng'
+type Row = { id: string; name: string; score: number; survivalMs: number }
+export let boardMode: Mode = 'daily'
 let submission = 0,
   request = 0
+function localRows(key: string): Row[] {
+  try {
+    const value = JSON.parse(read('runs:' + key, '[]'))
+    return Array.isArray(value) ? value : []
+  } catch {
+    return []
+  }
+}
 export async function submit(run: Run) {
   const token = ++submission
   const { date, score, mode, best, ticks } = run
-  el('rank').classList.remove('ranked')
-  el('rank').textContent = 'Checking rank…'
+  const key = bestKey(mode, date)
+  const name = nickname.value.trim() || 'Pilot'
+  const survivalMs = Math.ceil((ticks * 1000) / 60)
+  const recent = localRows(key)
+  recent.push({ id: String(Date.now()), name, score, survivalMs })
+  save('runs:' + key, JSON.stringify(recent.sort((a, b) => b.score - a.score).slice(0, 10)))
+  const rank = el('rank')
+  rank.classList.remove('ranked')
+  rank.textContent = 'Checking rank…'
   try {
     const result = await api<{ id: string; rank: number }>('submit-score', {
-      name: nickname.value.trim() || 'Pilot',
+      name,
       score,
       mode,
       dailyDate: mode === 'daily' ? date : null,
       maxCombo: best,
-      survivalMs: Math.ceil((ticks * 1000) / 60),
+      survivalMs,
     })
+    if (score >= Number(read('posted:' + key))) {
+      save('posted:' + key, String(score))
+      save('id' + key, result.id)
+    }
+    if (!el('board').hidden && boardMode === mode) void load(mode)
     if (token !== submission) return
-    save('id' + bestKey(mode, date), result.id)
-    el('rank').classList.add('ranked')
-    el('rank').textContent = 'Global rank #' + result.rank
+    rank.classList.add('ranked')
+    rank.textContent = 'Global rank #' + result.rank
   } catch (error) {
-    if (token === submission)
-      el('rank').textContent =
-        error instanceof Error && error.message === '400'
-          ? 'Check nickname or Daily date'
-          : 'Leaderboard offline'
+    if (token !== submission) return
+    const code = error instanceof Error ? error.message : ''
+    rank.textContent =
+      code === '400'
+        ? 'Check nickname or Daily date'
+        : code === '429'
+          ? 'Submission limit · Score kept locally'
+          : 'Offline · Score kept locally'
   }
 }
-type Row = { id: string; name: string; score: number; survivalMs: number }
+function renderRows(rows: Row[], mine: string, local: boolean) {
+  const list = el('rows')
+  list.replaceChildren()
+  show('columns', rows.length > 0)
+  show('noScores', !rows.length)
+  el('emptyTitle').textContent = local ? 'No runs saved here' : 'Be first on the board'
+  el('emptyHint').textContent = local
+    ? 'Play a run here or refresh to reconnect.'
+    : 'Finish a run to post the first score.'
+  let place = 0
+  for (const [index, row] of rows.entries()) {
+    if (!index || rows[index - 1].score !== row.score) place = index + 1
+    const li = document.createElement('li')
+    if (place <= 3) li.dataset.place = String(place)
+    const own = row.id === mine
+    if (own) li.className = 'mine'
+    const seconds = Math.floor(row.survivalMs / 1000)
+    for (const value of [
+      '#' + place,
+      row.name + (own ? ' · You' : ''),
+      Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'),
+      row.score.toLocaleString('en-US'),
+    ]) {
+      const cell = document.createElement('span')
+      cell.textContent = value
+      li.append(cell)
+    }
+    list.append(li)
+  }
+  list.scrollTop = 0
+}
 export async function load(mode: Mode) {
+  boardMode = mode
   const token = ++request,
-    daily = mode === 'daily'
+    daily = mode === 'daily',
+    key = bestKey(mode, today())
+  const best = Number(read(key)),
+    posted = read('posted:' + key)
   el('today').ariaPressed = String(daily)
   el('all').ariaPressed = String(!daily)
-  const list = el('rows')
-  list.textContent = 'Loading…'
+  el('boardPlay').textContent = daily ? 'Play Daily' : 'Play Endless'
+  el('boardBest').textContent = best ? best.toLocaleString('en-US') : '—'
+  el('boardRank').textContent = '—'
+  const status = el('boardStatus')
+  status.textContent = 'Loading scores…'
+  el('rows').replaceChildren()
+  show('columns', false)
+  show('noScores', false)
   try {
-    const { rows } = await api<{ rows: Row[] }>(
-      'leaderboard?mode=' + mode + '&scope=' + (daily ? 'today' : 'alltime'),
+    const { rows, rank } = await api<{ rows: Row[]; rank?: number }>(
+      'leaderboard?mode=' +
+        mode +
+        '&scope=' +
+        (daily ? 'today' : 'alltime') +
+        (posted ? '&score=' + posted : ''),
     )
     if (token !== request) return
-    list.textContent = rows.length ? '' : 'No runs yet'
-    const mine = read('id' + bestKey(mode, today()))
-    let place = 0
-    for (const [index, row] of rows.entries()) {
-      if (index === 0 || rows[index - 1].score !== row.score) place = index + 1
-      const li = document.createElement('li')
-      for (const value of [
-        '#' + place,
-        row.name,
-        Math.floor(row.survivalMs / 1000) + 's',
-        row.score.toLocaleString('en-US'),
-      ]) {
-        const cell = document.createElement('span')
-        cell.textContent = value
-        li.append(cell)
-      }
-      if (row.id === mine) li.className = 'mine'
-      list.append(li)
-    }
+    status.textContent = 'Global · Top 50 runs'
+    if (rank && posted) el('boardRank').textContent = '#' + rank.toLocaleString('en-US')
+    renderRows(rows, read('id' + key), false)
   } catch {
-    if (token === request) list.textContent = 'Leaderboard offline'
+    if (token !== request) return
+    status.textContent = 'Offline · This device'
+    renderRows(localRows(key), '', true)
   }
 }
 el('today').onclick = () => load('daily')
 el('all').onclick = () => load('endless')
+el('reloadBoard').onclick = () => load(boardMode)

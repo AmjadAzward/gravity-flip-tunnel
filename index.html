@@ -134,10 +134,32 @@
       </div>
     </div>
     <section class="panel" id="board" hidden>
-      <h2>Leaderboard</h2>
-      <div class="tabs"><button id="today">Today</button><button id="all">All-time</button></div>
-      <ol id="rows"></ol>
-      <button id="back">Back</button>
+      <div class="boardTitle">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 3h12v6q0 7-6 7T6 9zM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 16v5m-5 0h10" />
+        </svg>
+        <h2>Leaderboard</h2>
+        <button id="back" aria-label="Back to menu">×</button>
+      </div>
+      <div class="tabs" role="group" aria-label="Ranking period">
+        <button id="today">Daily · Today</button><button id="all">Endless · All-time</button>
+      </div>
+      <div class="personalRow">
+        <div><span>Your best</span><b id="boardBest"></b></div>
+        <div><span>Global rank</span><b id="boardRank"></b></div>
+      </div>
+      <div class="boardMeta">
+        <span id="boardStatus" role="status"></span
+        ><button id="reloadBoard" aria-label="Refresh leaderboard">
+          <svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" /></svg>Refresh
+        </button>
+      </div>
+      <div class="columns" id="columns">
+        <span>Rank</span><span>Player</span><span>Time</span><span>Score</span>
+      </div>
+      <ol id="rows" aria-label="High scores"></ol>
+      <div id="noScores" hidden><b id="emptyTitle"></b><span id="emptyHint"></span></div>
+      <button id="boardPlay" class="primary">Play</button>
     </section>
     <button id="paused" class="panel" hidden>
       <span class="pause-bars" aria-hidden="true">Ⅱ</span>Paused<span class="resume"

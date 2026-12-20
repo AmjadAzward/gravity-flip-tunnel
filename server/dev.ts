@@ -6,13 +6,16 @@ export function localApi(env: Record<string, string>): Plugin {
   return {
     name: 'local-api',
     configureServer(server) {
-      for (const name of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']) {
+      for (const name of ['DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']) {
         if (env[name]) process.env[name] = env[name]
       }
       server.middlewares.use(async (req, res, next) => {
         const path = req.url?.split('?')[0]
         if (path !== '/api/leaderboard' && path !== '/api/submit-score') return next()
-        if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+        if (
+          !process.env.DATABASE_URL &&
+          (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY)
+        ) {
           res.setHeader('X-Offline', '1')
           res.end('{}')
           return
