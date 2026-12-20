@@ -177,7 +177,8 @@ export function render(run: Run, alpha: number, reduced = false, menu = false, c
     reduced || clip ? 0 : menu ? 0.25 * Math.sin(d * 0.015) : 0.035 * Math.sin(d * 0.045)
   camera.updateProjectionMatrix()
   player.position.set(0, yNow, -10)
-  camera.position.y = yNow * (menu ? 0.67 : 0.24)
+  const compactMenu = menu && camera.aspect < 1 && innerHeight < 680
+  camera.position.y = yNow * (compactMenu ? 0.81 : menu ? 0.67 : 0.24) - (compactMenu ? 0.6 : 0)
   let w = 0,
     g = 0,
     h = 0

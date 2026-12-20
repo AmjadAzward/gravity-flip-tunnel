@@ -8,6 +8,7 @@ let submission = 0,
 export async function submit(run: Run) {
   const token = ++submission
   const { date, score, mode, best, ticks } = run
+  el('rank').classList.remove('ranked')
   el('rank').textContent = 'Checking rank…'
   try {
     const result = await api<{ id: string; rank: number }>('submit-score', {
@@ -20,7 +21,8 @@ export async function submit(run: Run) {
     })
     if (token !== submission) return
     save('id' + bestKey(mode, date), result.id)
-    el('rank').textContent = 'Rank #' + result.rank
+    el('rank').classList.add('ranked')
+    el('rank').textContent = 'Global rank #' + result.rank
   } catch (error) {
     if (token === submission)
       el('rank').textContent =

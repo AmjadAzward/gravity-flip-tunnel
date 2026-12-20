@@ -34,14 +34,13 @@ el('mute').onclick = () => {
 }
 export function refresh() {
   const date = today()
-  el('daily').textContent = 'Daily #' + numberOfDay(date)
+  el('dayLabel').textContent = 'Daily #' + numberOfDay(date)
   el('daily').ariaPressed = String(mode === 'daily')
   el('endless').ariaPressed = String(mode === 'endless')
   const left = new Date(86400000 - (Date.now() % 86400000)).toISOString().slice(11, 19)
-  el('record').textContent =
-    'Best ' +
-    Number(read(bestKey(mode, date), '0')).toLocaleString('en-US') +
-    (mode === 'daily' ? '  ·  Resets in ' + left : '')
+  el('bestValue').textContent = Number(read(bestKey(mode, date), '0')).toLocaleString('en-US')
+  show('reset', mode === 'daily')
+  el('reset').textContent = 'Resets in ' + left
 }
 for (const choice of ['daily', 'endless'] as const)
   el(choice).onclick = () => {
