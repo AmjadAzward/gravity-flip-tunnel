@@ -60,3 +60,28 @@ test('submission checks score, mode, nickname and UTC day', () => {
   ])
     expect(validate({ ...row, ...invalid })).toBeUndefined()
 })
+test('a shield protects exactly one gate, including all collision ticks', () => {
+  const run = new Run('daily')
+  run.mask = () => 1
+  run.charge = 5
+  const replay = new Replay()
+  while (!run.dead && run.ticks < 300) {
+    run.step()
+    replay.record(run)
+  }
+  expect(run.dead).toBe(true)
+  expect(run.saves).toBe(1)
+  expect(run.charge).toBe(0)
+  expect(run.distance).toBeGreaterThan(61)
+  replay.advance(run)
+  expect(run.shield).toBe(true)
+  while (!replay.advance(run)) {}
+  expect(run.shield).toBe(false)
+})
+test('five orbs charge a shield and further pickups cannot stack it', () => {
+  const run = new Run()
+  run.mask = () => 256
+  while (run.orbs < 6 && run.ticks < 600) run.step()
+  expect(run.orbs).toBe(6)
+  expect(run.charge).toBe(5)
+})

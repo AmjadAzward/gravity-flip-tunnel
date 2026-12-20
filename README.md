@@ -25,6 +25,7 @@ Open the URL printed by Vite. The game runs without credentials. The leaderboard
 - `src/main.ts` coordinates menu, gameplay, pause, replay, score card and leaderboard. Settings include nickname, visual quality and reduced effects. Mute is always available.
 - `src/game/` holds the 60 Hz simulation, seeded shuffle and replay buffer. Daily uses the UTC date. Day 1 is December 20, 2026. Change the launch constant in `rng.ts` before release if needed. Endless picks a new seed on retry.
 - Each gate occupies one of the two playable lanes. At 36 units per second the free gap takes over half a second to cross. A flip takes one third of a second. The pilot follows this route on the title screen.
+- Collect five charges for a single-use shield. Orbs grant one charge and near misses grant two. A shield shatters one gate and resets your combo. Tap during the replay to skip to the results.
 - Score accrues at current speed times combo per second. Each pickup adds 50 points. Pickups and near misses increase combo to ×5. A gap longer than 2.5 seconds resets it.
 - `src/render/` manages instanced geometry, adaptive resolution, draw distance and trail. Append `?debug=1` for FPS and quality level or `?clip=1` for a steadier view with less HUD.
 - `src/ui/`, `src/net/`, `src/audio/` and `src/utils/` handle the interface, bounded requests, synthesized audio and local preferences.

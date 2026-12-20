@@ -1,6 +1,7 @@
 import { tier } from './quality'
 import {
   WebGLRenderer,
+  TorusGeometry,
   Scene,
   PerspectiveCamera,
   Fog,
@@ -158,16 +159,22 @@ function glow(y: number, z: number, c: Color, h: number) {
 }
 
 const trail = new InstancedMesh(sphere, halo.material, 14)
-const meshes = [walls, gems, halo, trail]
+const mint = new Color(0x48ffad)
+const ring = new Mesh(new TorusGeometry(0.75, 0.045, 6, 48), new MeshBasicMaterial({ color: mint }))
+const sparks = new InstancedMesh(new BoxGeometry(0.085, 0.34, 0.09), ring.material, 24)
+sparks.frustumCulled = false
+scene.add(ring, sparks)
+const meshes = [walls, gems, halo, trail, sparks]
 trail.frustumCulled = false
 scene.add(trail)
-export function render(run: Run, alpha: number, reduced = false, menu = false) {
+export function render(run: Run, alpha: number, reduced = false, menu = false, clip = false) {
   const d = Math.max(0, run.distance + ((alpha - 1) * run.speed) / 60)
   const yNow = run.previous + (run.y - run.previous) * alpha
   tiles.count = (tier < 2 ? 20 : rows) * n * 3
   fog.far = tier < 2 ? 60 : 93
   camera.fov = 76 + (run.speed - 18) * 0.55
-  camera.rotation.z = reduced ? 0 : menu ? 0.25 * Math.sin(d * 0.015) : 0.035 * Math.sin(d * 0.045)
+  camera.rotation.z =
+    reduced || clip ? 0 : menu ? 0.25 * Math.sin(d * 0.015) : 0.035 * Math.sin(d * 0.045)
   camera.updateProjectionMatrix()
   player.position.set(0, yNow, -10)
   camera.position.y = yNow * (menu ? 0.67 : 0.24)
@@ -175,20 +182,40 @@ export function render(run: Run, alpha: number, reduced = false, menu = false) {
     g = 0,
     h = 0
   dummy.rotation.set(0, 0, 0)
-  h = glow(yNow, -10, cyan, h)
+  const aura = run.shield ? mint : cyan
+  h = glow(yNow, -10, aura, h)
+  ring.visible = run.shield
+  ring.position.copy(player.position)
+  ring.scale.setScalar(reduced ? 1 : 1 + 0.065 * Math.sin(d * 0.65))
+  const age = (run.ticks - run.burstTick) / 28
+  sparks.count = tier && !reduced && age < 1 ? 24 : 0
+  for (let j = 0; j < sparks.count; j++) {
+    const angle = (j * Math.PI) / 12
+    const radius = 0.55 + age * (3 + (j % 4))
+    dummy.position.set(
+      radius * Math.sin(angle),
+      run.burstY + radius * Math.cos(angle),
+      -10 + age * (j % 5),
+    )
+    dummy.rotation.z = -angle
+    dummy.scale.setScalar(1 - age)
+    dummy.updateMatrix()
+    sparks.setMatrixAt(j, dummy.matrix)
+  }
+  dummy.rotation.z = 0
   trail.count = tier && !reduced ? 14 : 0
   for (let i = 0; i < trail.count; i++) {
     dummy.position.set(0, run.history[(run.ticks + 180 - i) % 180], -10 + i * 0.21)
     dummy.scale.setScalar(0.34 - i * 0.022)
     dummy.updateMatrix()
     trail.setMatrixAt(i, dummy.matrix)
-    trail.setColorAt(i, cyan)
+    trail.setColorAt(i, aura)
   }
   const start = Math.max(0, Math.floor((d - 42) / gap))
   for (let i = start; i < start + 6; i++) {
     const z = d - 42 - i * gap - 10,
       mask = run.mask(i)
-    if (z > 1 || z < -fog.far) continue
+    if (i === run.shattered || z > 1 || z < -fog.far) continue
     if (!run.collected(i)) {
       const y = mask & 1 ? 4.42 : -4.42
       h = glow(y, z, gold, h)

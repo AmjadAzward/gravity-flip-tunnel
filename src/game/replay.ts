@@ -3,6 +3,11 @@ export class Replay {
   private distances = new Float64Array(180)
   private pickups = new Int32Array(180)
   private speeds = new Float32Array(180)
+  private charges = new Uint8Array(180)
+  private gates = new Int32Array(180)
+  private bursts = new Int32Array(180)
+  private heights = new Float32Array(180)
+  private scores = new Int32Array(180)
   end = 0
   cursor = 0
   record(run: Run) {
@@ -10,6 +15,11 @@ export class Replay {
     this.distances[index] = run.distance
     this.pickups[index] = run.pickup
     this.speeds[index] = run.speed
+    this.charges[index] = run.charge
+    this.gates[index] = run.shattered
+    this.bursts[index] = run.burstTick
+    this.heights[index] = run.burstY
+    this.scores[index] = run.score
     this.end = run.ticks
     this.cursor = Math.max(1, this.end - 120)
   }
@@ -17,6 +27,11 @@ export class Replay {
     this.cursor = Math.min(this.end, this.cursor + 0.5)
     run.ticks = Math.ceil(this.cursor)
     const i = run.ticks % 180
+    run.charge = this.charges[i]
+    run.shattered = this.gates[i]
+    run.burstTick = this.bursts[i]
+    run.burstY = this.heights[i]
+    run.score = this.scores[i]
     run.previous = run.history[(i + 179) % 180]
     run.y = run.history[i]
     run.distance = this.distances[i]

@@ -39,7 +39,9 @@ export function refresh() {
   el('endless').ariaPressed = String(mode === 'endless')
   const left = new Date(86400000 - (Date.now() % 86400000)).toISOString().slice(11, 19)
   el('record').textContent =
-    'Best ' + read(bestKey(mode, date), '0') + (mode === 'daily' ? '  ·  Resets in ' + left : '')
+    'Best ' +
+    Number(read(bestKey(mode, date), '0')).toLocaleString('en-US') +
+    (mode === 'daily' ? '  ·  Resets in ' + left : '')
 }
 for (const choice of ['daily', 'endless'] as const)
   el(choice).onclick = () => {

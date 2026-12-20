@@ -1,3 +1,4 @@
+import { feedback } from './ui/feedback'
 import { load, submit } from './ui/leaderboard'
 import { card } from './ui/share'
 import { Replay, pilot } from './game/replay'
@@ -32,6 +33,10 @@ function action() {
   if (!el('options').hidden) return
   if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur()
   unlock()
+  if (state === 'replay') {
+    replay.cursor = replay.end
+    return
+  }
   if (state === 'menu' || state === 'gameover') {
     run = new Run(mode)
     record = read(bestKey(mode, run.date), '0')
@@ -94,7 +99,7 @@ function tick() {
   }
   if (state === 'replay') {
     if (replay.advance(run)) {
-      card(run)
+      card(run, Number(record))
       void submit(run)
       enter('gameover')
     }
@@ -104,11 +109,7 @@ function tick() {
   run.step()
   replay.record(run)
   music(run.ticks)
-  if (run.event) tone(240 * run.combo, 330 * run.combo)
-  if (run.ticks % 4 === 1) {
-    el('points').textContent = String(run.score)
-    el('stats').textContent = '×' + run.combo + '   ·   Best ' + record
-  }
+  feedback(run, Number(record))
   if (run.dead) {
     tone(170, 22, 0.5, 0.2)
     const key = bestKey(mode, run.date)
@@ -132,8 +133,9 @@ function frame(t: number) {
       : state === 'paused' || state === 'gameover'
         ? 1
         : acc,
-    reduced() || clip,
+    reduced(),
     state === 'menu',
+    clip,
   )
   requestAnimationFrame(frame)
 }

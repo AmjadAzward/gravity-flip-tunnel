@@ -44,9 +44,20 @@ export async function load(mode: Mode) {
     if (token !== request) return
     list.textContent = rows.length ? '' : 'No runs yet'
     const mine = read('id' + bestKey(mode, today()))
-    for (const row of rows) {
+    let place = 0
+    for (const [index, row] of rows.entries()) {
+      if (index === 0 || rows[index - 1].score !== row.score) place = index + 1
       const li = document.createElement('li')
-      li.textContent = row.name + ' · ' + Math.floor(row.survivalMs / 1000) + 's · ' + row.score
+      for (const value of [
+        '#' + place,
+        row.name,
+        Math.floor(row.survivalMs / 1000) + 's',
+        row.score.toLocaleString('en-US'),
+      ]) {
+        const cell = document.createElement('span')
+        cell.textContent = value
+        li.append(cell)
+      }
       if (row.id === mine) li.className = 'mine'
       list.append(li)
     }

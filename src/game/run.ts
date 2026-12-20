@@ -3,6 +3,7 @@ import { chunks } from './chunks'
 export const gap = 21,
   cap = 36,
   flipTicks = 20
+export const fullCharge = 5
 export class Run {
   previous = -4.5
   history = new Float32Array(180).fill(-4.5)
@@ -16,6 +17,16 @@ export class Run {
   best = 1
   dead = false
   event = 0
+  charge = 0
+  saves = 0
+  orbs = 0
+  closeCalls = 0
+  shattered = -1
+  burstTick = -100
+  burstY = 0
+  get shield() {
+    return this.charge === fullCharge
+  }
   private last = -500
   private points = 0
   pickup = -1
@@ -51,7 +62,21 @@ export class Run {
     if (i >= 0) {
       const dz = 42 + i * gap - this.distance
       const side = this.mask(i) & 1 ? -1 : 1
-      if (Math.abs(dz) < 1.15 && this.y * side > 2.55) this.dead = true
+      // A broken shield removes the gate for every remaining collision tick.
+      if (this.shattered === i) return this.finishTick()
+      if (Math.abs(dz) < 1.15 && this.y * side > 2.55) {
+        if (!this.shield) this.dead = true
+        else {
+          this.shattered = i
+          this.saves++
+          this.charge = 0
+          this.combo = 1
+          this.burstTick = this.ticks
+          this.burstY = this.y
+          this.event = 3
+        }
+        return this.finishTick()
+      }
       if (
         this.pickup !== i &&
         ((Math.abs(dz) < 0.94 && this.y * side < -3.38) ||
@@ -59,12 +84,19 @@ export class Run {
       ) {
         this.pickup = i
         this.event = this.y * side < 0 ? 1 : 2
-        if (this.event === 1) this.points += 50
+        if (this.event === 1) {
+          this.points += 50
+          this.orbs++
+        } else this.closeCalls++
+        this.charge = Math.min(fullCharge, this.charge + this.event)
         this.last = this.ticks
         this.combo = Math.min(5, this.combo + 1)
         this.best = Math.max(this.best, this.combo)
       }
     }
+    this.finishTick()
+  }
+  private finishTick() {
     this.score = Math.floor(this.points)
   }
   collected(i: number) {
