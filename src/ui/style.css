@@ -2248,8 +2248,16 @@ body:has(#card:not([hidden])) nav {
 #accountStatus:empty {
   display: none;
 }
-#dailyReward,
-#google {
+#account #guestPanel > button:not(.primary) {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  text-align: center;
+  background: #211e44;
+  border: 1px solid #625990;
+  color: #f4f2ff;
+}
+#dailyReward {
   background: #77f6ff;
   color: #090a24;
 }

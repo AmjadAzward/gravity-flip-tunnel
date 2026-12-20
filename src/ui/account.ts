@@ -124,9 +124,7 @@ export function promptSave() {
   save('prompted', '1')
 }
 export function initAccount(play: () => void) {
-  const key = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
-  show('google', !!key)
-  if (key?.startsWith('pk_test_')) el('google').textContent = 'Google or email · Test'
+  show('google', !!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
   show('memberPanel', !!pilot)
   show('guestPanel', !pilot)
   el('saveXP').onclick = el('accountButton').onclick = open
