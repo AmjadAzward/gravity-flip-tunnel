@@ -123,12 +123,16 @@ export function promptSave() {
   prompt = false
   save('prompted', '1')
 }
-export function initAccount() {
+export function initAccount(play: () => void) {
   show('google', !!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
   show('memberPanel', !!pilot)
   show('guestPanel', !pilot)
   el('saveXP').onclick = el('accountButton').onclick = open
-  el('exitAccount').onclick = el('guest').onclick = () => dialog.close()
+  el('exitAccount').onclick = () => dialog.close()
+  el('guest').onclick = () => {
+    dialog.close()
+    play()
+  }
   el('register').onclick = () => run(() => passkey('register'))
   el('login').onclick = () => run(() => passkey('login'))
   el('google').onclick = () => run(google)

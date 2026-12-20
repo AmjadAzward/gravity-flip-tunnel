@@ -320,7 +320,7 @@
     </section>
     <dialog id="account" aria-labelledby="accountTitle">
       <div class="missionHead">
-        <h2 id="accountTitle">Save your progress</h2>
+        <h2 id="accountTitle">Player profile</h2>
         <button id="exitAccount" aria-label="Close account">×</button>
       </div>
       <div id="identity">
@@ -328,15 +328,14 @@
         <div><strong id="pilotName"></strong><small id="pilotXP"></small></div>
       </div>
       <div id="guestPanel">
-        <p>
-          Keep your XP, unlocks and best runs across devices. Your first save includes your guest
-          progress.
-        </p>
+        <button id="guest" class="primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M5 3v18l15-9Z" /></svg
+          >Play as guest
+        </button>
         <button id="google" hidden>Continue with Google</button>
-        <button id="register" class="primary">Create a passkey</button>
-        <button id="login">Sign in with a passkey</button>
-        <small>Use your device lock or password manager. Keep your passkey to sign in again.</small>
-        <button id="guest">Continue as guest</button>
+        <button id="register">Create passkey</button>
+        <button id="login">Sign in with passkey</button>
       </div>
       <div id="memberPanel" hidden>
         <div class="tabs">

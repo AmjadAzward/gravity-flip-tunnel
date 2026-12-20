@@ -222,7 +222,7 @@ function frame(t: number) {
 document.querySelector('canvas')!.onanimationend = (e) =>
   (e.target as Element).classList.remove('impact')
 initMissions()
-initAccount()
+initAccount(action)
 el('loading').remove()
 enter('menu')
 requestAnimationFrame(frame)
