@@ -60,6 +60,7 @@ function enter(next: State) {
   show('hud', state === 'playing' && !clip)
   show('replay', state === 'replay' && !clip)
   show('settings', state !== 'replay')
+  show('pauseGame', state === 'playing')
   show('paused', state === 'paused')
   if (state === 'menu') refresh()
 }
@@ -84,6 +85,7 @@ function action() {
 function pause() {
   if (state === 'playing') enter('paused')
 }
+el('pauseGame').onclick = pause
 addEventListener('blur', pause)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause()

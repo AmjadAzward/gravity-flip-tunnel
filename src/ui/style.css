@@ -47,6 +47,15 @@ nav {
   gap: 9px;
   z-index: 5;
 }
+#pauseGame {
+  color: var(--aqua);
+  border-color: #52faff88;
+  background: #10213bef;
+}
+#pauseGame svg {
+  fill: currentColor;
+  stroke: none;
+}
 nav button {
   border-radius: 50%;
   padding: 9px;
