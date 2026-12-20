@@ -29,20 +29,28 @@ new ResizeObserver(() => {
   dirty = true
 }).observe(surface)
 const viewport = window.visualViewport
-function fitKeyboard() {
-  if (!viewport) return
-  const options = el('options')
-  options.style.setProperty('--visible-height', viewport.height + 'px')
-  options.style.setProperty('--visible-top', viewport.offsetTop + 'px')
+// Pin overlays to the part of the layout actually visible after pinch, pan or keyboard changes.
+function fitViewport() {
+  const style = document.documentElement.style
+  style.setProperty('--visible-width', (viewport?.width ?? innerWidth) + 'px')
+  style.setProperty('--visible-height', (viewport?.height ?? innerHeight) + 'px')
+  style.setProperty('--visible-left', (viewport?.offsetLeft ?? 0) + 'px')
+  style.setProperty('--visible-top', (viewport?.offsetTop ?? 0) + 'px')
 }
-viewport?.addEventListener('resize', fitKeyboard)
-viewport?.addEventListener('scroll', fitKeyboard)
-fitKeyboard()
+viewport?.addEventListener('resize', fitViewport)
+viewport?.addEventListener('scroll', fitViewport)
+addEventListener('resize', fitViewport)
+addEventListener('pageshow', fitViewport)
+fitViewport()
 function enter(next: State) {
   dirty = true
   state = next
   show('board', state === 'leaderboard')
   show('card', state === 'gameover')
+  if (state === 'gameover') {
+    fitViewport()
+    el('card').scrollTop = 0
+  }
   show('menu', state === 'menu')
   show('hud', state === 'playing' && !clip)
   show('replay', state === 'replay' && !clip)
@@ -199,4 +207,4 @@ el('loading').remove()
 enter('menu')
 requestAnimationFrame(frame)
 if (import.meta.env.PROD && 'serviceWorker' in navigator)
-  void navigator.serviceWorker.register('/sw.js').catch(() => {})
+  void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {})

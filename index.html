@@ -172,77 +172,79 @@
         >▶　Tap to resume</span
       >
     </button>
-    <section class="panel" id="card" hidden>
-      <div class="crest" aria-hidden="true">
-        <svg viewBox="0 0 32 32">
-          <path d="M8 4h16v7q0 10-8 10T8 11zM8 7H3q0 9 6 9m15-9h5q0 9-6 9M16 21v6m-6 1h12" />
-          <path
-            d="m16 7 1.5 3 3.5.5-2.5 2.5.6 3.5-3.1-1.7-3.1 1.7.6-3.5-2.5-2.5 3.5-.5z"
-            fill="currentColor"
-            stroke="none"
-          />
-        </svg>
-      </div>
-      <h2 id="summary"></h2>
-      <div class="final-score"><b id="result"></b> PTS</div>
-      <div id="personal"></div>
-      <dl id="highlights">
-        <div>
-          <dt>Time</dt>
-          <dd id="duration"></dd>
+    <div id="resultView">
+      <section class="panel" id="card" aria-labelledby="summary" hidden>
+        <div class="crest" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <path d="M8 4h16v7q0 10-8 10T8 11zM8 7H3q0 9 6 9m15-9h5q0 9-6 9M16 21v6m-6 1h12" />
+            <path
+              d="m16 7 1.5 3 3.5.5-2.5 2.5.6 3.5-3.1-1.7-3.1 1.7.6-3.5-2.5-2.5 3.5-.5z"
+              fill="currentColor"
+              stroke="none"
+            />
+          </svg>
         </div>
-        <div>
-          <dt>Best combo</dt>
-          <dd id="peak"></dd>
+        <h2 id="summary"></h2>
+        <div class="final-score"><b id="result"></b> PTS</div>
+        <div id="personal"></div>
+        <dl id="highlights">
+          <div>
+            <dt>Time</dt>
+            <dd id="duration"></dd>
+          </div>
+          <div>
+            <dt>Best combo</dt>
+            <dd id="peak"></dd>
+          </div>
+          <div>
+            <dt>Best score</dt>
+            <dd id="bestScore"></dd>
+          </div>
+          <div>
+            <dt>Orbs</dt>
+            <dd id="orbs"></dd>
+          </div>
+          <div>
+            <dt>Close calls</dt>
+            <dd id="dodges"></dd>
+          </div>
+          <div>
+            <dt>Saves</dt>
+            <dd id="saves"></dd>
+          </div>
+        </dl>
+        <div id="runStatus">
+          <button id="reward" aria-haspopup="dialog">
+            <b id="gain"></b><span id="rewardText"></span><span aria-hidden="true">›</span>
+          </button>
+          <p id="rank" role="status"></p>
         </div>
-        <div>
-          <dt>Best score</dt>
-          <dd id="bestScore"></dd>
-        </div>
-        <div>
-          <dt>Orbs</dt>
-          <dd id="orbs"></dd>
-        </div>
-        <div>
-          <dt>Close calls</dt>
-          <dd id="dodges"></dd>
-        </div>
-        <div>
-          <dt>Saves</dt>
-          <dd id="saves"></dd>
-        </div>
-      </dl>
-      <div id="runStatus">
-        <button id="reward" aria-haspopup="dialog">
-          <b id="gain"></b><span id="rewardText"></span><span aria-hidden="true">›</span>
+        <button class="primary" id="retry">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" /></svg
+          >Retry
         </button>
-        <p id="rank" role="status"></p>
-      </div>
-      <button class="primary" id="retry">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" /></svg
-        >Retry
-      </button>
-      <div class="actions">
-        <button id="share">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="5" cy="12" r="3" />
-            <circle cx="18" cy="5" r="3" />
-            <circle cx="18" cy="19" r="3" />
-            <path d="m8 11 7-4M8 13l7 4" /></svg
-          ><span id="shareLabel">Share</span>
-        </button>
-        <a id="save" download="gravity-flip.png"
-          ><svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
-          >Save image</a
-        >
-        <button id="home">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z" /></svg
-          >Main menu
-        </button>
-      </div>
-    </section>
+        <div class="actions">
+          <button id="share">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="5" cy="12" r="3" />
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <path d="m8 11 7-4M8 13l7 4" /></svg
+            ><span id="shareLabel">Share</span>
+          </button>
+          <a id="save" download="gravity-flip.png"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+            >Save image</a
+          >
+          <button id="home">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z" /></svg
+            >Main menu
+          </button>
+        </div>
+      </section>
+    </div>
     <section class="panel" hidden tabindex="-1" id="options">
       <h2>Settings</h2>
       <label

@@ -11,10 +11,11 @@ export function card(run: Run, record: number) {
     time = Math.floor(run.ticks / 60) + 's'
   el('result').textContent = score
   el('result').style.fontSize = score.length > 7 ? 'min(30px,8.5vw)' : ''
+  const gap = record - run.score + 1
   el('personal').textContent =
     run.score > record
       ? 'New personal best!'
-      : (record - run.score + 1).toLocaleString('en-US') + ' pts to beat your best'
+      : gap.toLocaleString('en-US') + (gap === 1 ? ' point' : ' points') + ' to beat your best'
   el('summary').textContent = title + ' · Run complete'
   el('duration').textContent = time
   el('peak').textContent = '×' + run.best

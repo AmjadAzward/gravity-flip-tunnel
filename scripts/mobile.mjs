@@ -89,6 +89,28 @@ try {
   await page.tap('#replay', { timeout: 45000 })
   await page.waitForSelector('#retry')
   await check('#card')
+  const session = await page.context().newCDPSession(page)
+  await page.setViewportSize({ width: 375, height: 812 })
+  for (const scale of [1.5, 2, 1]) {
+    await session.send('Emulation.setPageScaleFactor', { pageScaleFactor: scale })
+    await page.waitForFunction((scale) => Math.abs(visualViewport.scale - scale) < 0.01, scale)
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+    )
+    const clipped = await page.evaluate(() => {
+      const v = visualViewport
+      return ['card', 'retry', 'share', 'save', 'home'].filter((id) => {
+        const rect = document.getElementById(id).getBoundingClientRect()
+        return (
+          rect.left < v.offsetLeft - 1 ||
+          rect.top < v.offsetTop - 1 ||
+          rect.right > v.offsetLeft + v.width + 1 ||
+          rect.bottom > v.offsetTop + v.height + 1
+        )
+      })
+    })
+    assert.deepEqual(clipped, [], 'Controls outside visible screen at ' + scale + 'x')
+  }
   await page.tap('#retry')
   await page.waitForSelector('#hud')
   assert.deepEqual(errors, [])
