@@ -138,7 +138,7 @@ If the server is unavailable, the board shows up to ten runs saved in this brows
 
 The live game uses Neon Postgres. For accounts, run [accounts.sql](supabase/accounts.sql) after [schema.sql](supabase/schema.sql) and configure `DATABASE_URL`. Use the same HTTPS origin for `VITE_SITE_URL` and your live game. For local passkey testing use localhost. The Supabase-only configuration supports guest rankings.
 
-Optional Google sign-in uses Clerk. Enable Google in your Clerk application, configure the game origin, and set `VITE_CLERK_PUBLISHABLE_KEY` and the server-only `CLERK_SECRET_KEY` before building. Passkeys and Clerk identities have separate saves.
+Choose **Google or email** in the player profile to use Clerk. The **Test** label identifies a development instance. For production, connect an owned domain and configure production keys using the [Clerk Vercel guide](https://clerk.com/docs/guides/development/deployment/vercel). Enable Google in your Clerk application, configure the game origin, and set `VITE_CLERK_PUBLISHABLE_KEY` and the server-only `CLERK_SECRET_KEY` before building. Passkeys and Clerk identities have separate saves.
 
 For your own deployment, create a Neon or Supabase database and run [schema.sql](supabase/schema.sql) once in its SQL editor. Use `DATABASE_URL` for Neon or both Supabase variables for Supabase. Row level security allows public reads. The [server functions](api/) validate submissions and write scores. Nicknames and scores are public.
 

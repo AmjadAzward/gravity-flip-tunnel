@@ -27,13 +27,25 @@ async function load() {
 }
 export async function google() {
   const clerk = await load()
+  const page = new URL(location.href)
   if (!clerk.session) {
-    const url = location.origin + '/?signin=1'
-    return clerk.redirectToSignIn({ forceRedirectUrl: url, signUpForceRedirectUrl: url })
+    if (page.searchParams.has('signin')) {
+      page.searchParams.delete('signin')
+      history.replaceState(null, '', page)
+      throw Error('401')
+    }
+    page.searchParams.set('signin', '1')
+    const url = page.href
+    return clerk.redirectToSignIn({
+      redirectUrl: url,
+      forceRedirectUrl: url,
+      signUpForceRedirectUrl: url,
+    })
   }
   await request('auth', { kind: 'clerk', jwt: await clerk.session.getToken() })
   localStorage.setItem('gft:clerk', 'yes')
-  history.replaceState(null, '', '/')
+  page.searchParams.delete('signin')
+  history.replaceState(null, '', page)
   await signedIn()
 }
 export async function endClerk() {
