@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 const paths = [
   '/index.html',
+  '/favicon.svg',
   '/icon-192.png',
   '/icon-512.png',
   '/manifest.webmanifest',

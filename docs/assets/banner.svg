@@ -1,0 +1,35 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="1200" height="310" viewBox="0 0 1200 310" role="img" aria-label="Gravity Flip Tunnel">
+  <defs>
+    <radialGradient id="sky" cx=".78" cy=".51" r=".85">
+      <stop stop-color="#05061c"/><stop offset=".25" stop-color="#251458"/><stop offset="1" stop-color="#080824"/>
+    </radialGradient>
+    <linearGradient id="shade"><stop offset=".3" stop-color="#0b0826"/><stop offset=".8" stop-color="#100928" stop-opacity="0"/></linearGradient>
+    <linearGradient id="trail" x1="0" x2="1"><stop stop-color="#43eaff" stop-opacity="0"/><stop offset="1" stop-color="#68ffff"/></linearGradient>
+    <path id="ring" d="M-95-40-40-95H40L95-40V40L40 95H-40L-95 40Z" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+    <clipPath id="clip"><rect width="1200" height="310" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="1200" height="310" fill="url(#sky)"/>
+    <g transform="translate(948 151) rotate(-14)">
+      <path stroke="#6654f6" stroke-width="3" d="M-600-250 600 250M-600 250 600-250M-250-600 250 600M250-600-250 600"/>
+      <path stroke="#49ecff" stroke-width="4" d="M-600 0H600M0-400V400"/>
+      <g stroke="#7250f9">
+        <use xlink:href="#ring" transform="scale(.36)"/><use xlink:href="#ring" transform="scale(.53)"/><use xlink:href="#ring" transform="scale(.76)"/>
+        <use xlink:href="#ring"/><use xlink:href="#ring" transform="scale(1.39)" stroke="#fd61e8"/>
+        <use xlink:href="#ring" transform="scale(1.95)"/><use xlink:href="#ring" transform="scale(2.8)" stroke="#40eafa"/><use xlink:href="#ring" transform="scale(4.2)"/>
+      </g>
+      <circle r="33" fill="#090623"/>
+      <path d="M-420 5 -146-23V23Z" fill="url(#trail)" opacity=".7"/>
+      <circle cx="-146" r="36" fill="#49edff" filter="url(#blur)"/>
+      <circle cx="-146" r="27" fill="white" stroke="#70ffff" stroke-width="6"/>
+      <g fill="#ffe682"><circle cx="-80" r="8"/><circle cx="-54" r="5"/></g>
+    </g>
+    <rect width="1200" height="310" fill="url(#shade)"/>
+    <g transform="translate(62 0) skewX(-10)" font-family="Arial, sans-serif" font-weight="900">
+      <text x="22" y="143" font-size="88" fill="white" letter-spacing="-4" stroke="white" stroke-width="2">GRAVITY <tspan fill="#52faff" stroke="#52faff">FLIP</tspan></text>
+      <text x="192" y="218" font-size="46" fill="#ff76ec" letter-spacing="17">TUNNEL</text>
+      <path stroke="#ff76ec" stroke-width="4" d="M45 202H170M518 202H641"/>
+    </g>
+  </g>
+</svg>

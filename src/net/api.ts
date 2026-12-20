@@ -1,4 +1,5 @@
 export async function api<T>(path: string, body?: unknown): Promise<T> {
+  if (import.meta.env.RANKINGS_OFFLINE) throw Error('Offline')
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 4500)
   try {

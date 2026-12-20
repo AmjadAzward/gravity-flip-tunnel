@@ -6,6 +6,14 @@ export default defineConfig(({ mode }) => {
     '',
   )
   return {
+    define: {
+      'import.meta.env.RANKINGS_OFFLINE': JSON.stringify(
+        Boolean(
+          process.env.VERCEL &&
+          !(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY),
+        ),
+      ),
+    },
     build: { chunkSizeWarningLimit: 650 },
     plugins: [
       localApi(loadEnv(mode, process.cwd(), 'SUPABASE_')),
