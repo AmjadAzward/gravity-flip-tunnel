@@ -1,3 +1,4 @@
+import { initAccount, promptSave } from './ui/account'
 import { course } from './game/sprint'
 import { initMissions, reward } from './ui/missions'
 import { feedback } from './ui/feedback'
@@ -47,6 +48,8 @@ function enter(next: State) {
   dirty = true
   if (next !== 'playing') stopMusic()
   state = next
+  show('accountButton', state === 'menu')
+  if (state === 'gameover') promptSave()
   show('board', state === 'leaderboard')
   show('card', state === 'gameover')
   if (state === 'gameover') {
@@ -61,7 +64,7 @@ function enter(next: State) {
   if (state === 'menu') refresh()
 }
 function action() {
-  if (!el('options').hidden || el('missions').hasAttribute('open')) return
+  if (!el('options').hidden || document.querySelector('dialog[open]')) return
   if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur()
   unlock()
   if (state === 'replay') {
@@ -88,6 +91,7 @@ document.addEventListener('visibilitychange', () => {
 })
 el('settings').onclick = () => {
   pause()
+  show('accountButton', false)
   show('options', true)
   el('options').focus()
   show('settings', false)
@@ -97,6 +101,7 @@ el('missions').addEventListener('close', () => {
 })
 el('close').onclick = () => {
   dirty = true
+  show('accountButton', state === 'menu')
   show('options', false)
   show('settings', true)
 }
@@ -122,7 +127,7 @@ addEventListener('pointerdown', (e) => {
   action()
 })
 addEventListener('keydown', (e) => {
-  if (el('missions').hasAttribute('open')) return
+  if (document.querySelector('dialog[open]')) return
   if (e.target === el('nickname') && e.key === 'Enter') {
     e.preventDefault()
     el('nickname').blur()
@@ -184,7 +189,10 @@ function frame(t: number) {
   const moving =
     state === 'playing' ||
     state === 'replay' ||
-    (state === 'menu' && !reduced() && el('options').hidden && !el('missions').hasAttribute('open'))
+    (state === 'menu' &&
+      !reduced() &&
+      el('options').hidden &&
+      !document.querySelector('dialog[open]'))
   const elapsed = Math.min(100, Math.max(0, t - last))
   last = t
   if (!moving) {
@@ -214,6 +222,7 @@ function frame(t: number) {
 document.querySelector('canvas')!.onanimationend = (e) =>
   (e.target as Element).classList.remove('impact')
 initMissions()
+initAccount()
 el('loading').remove()
 enter('menu')
 requestAnimationFrame(frame)

@@ -2,7 +2,7 @@
 
 <a href="https://gravity-flip-tunnel.vercel.app/"><img src="docs/assets/banner.svg" alt="Gravity Flip Tunnel" width="100%" /></a>
 
-[**Play now**](https://gravity-flip-tunnel.vercel.app/) · [How to play](#how-to-play) · [Unlocks](#unlocks-and-badges) · [Settings](#settings) · [Leaderboard](#leaderboard) · [Local setup](#local-setup) · [Deployment](#deployment)
+[**Play now**](https://gravity-flip-tunnel.vercel.app/) · [How to play](#how-to-play) · [Accounts](#accounts-and-cloud-saves) · [Unlocks](#unlocks-and-badges) · [Settings](#settings) · [Leaderboard](#leaderboard) · [Local setup](#local-setup) · [Deployment](#deployment)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-WebGL_2-6841DA?style=for-the-badge&logo=threedotjs&logoColor=white)
@@ -16,11 +16,11 @@
 
 One tap sends your orb from floor to ceiling. Dodge red gates, collect gold orbs and keep your combo alive as the tunnel speeds up. Play in a browser on your phone or computer without an account.
 
-| Mode        | Course                                               | Best score            |
-| ----------- | ---------------------------------------------------- | --------------------- |
-| **Daily**   | Everyone gets the same tunnel until midnight UTC.    | Resets each day       |
-| **Endless** | Each retry shuffles the gates.                       | Persists across runs  |
-| **Sprint**  | Race a fixed 30-second course against your best run. | Local ghost and score |
+| Mode        | Course                                               | Best score               |
+| ----------- | ---------------------------------------------------- | ------------------------ |
+| **Daily**   | Everyone gets the same tunnel until midnight UTC.    | Resets each day          |
+| **Endless** | Each retry shuffles the gates.                       | Persists across runs     |
+| **Sprint**  | Race a fixed 30-second course against your best run. | Personal ghost and score |
 
 ## How to play
 
@@ -46,7 +46,7 @@ Power-ups start on the fourth gate and appear every five gates after that. Each 
 
 [Try a 1,000-point challenge](https://gravity-flip-tunnel.vercel.app/?sprint=999). Every Sprint lasts 30 seconds. An unshielded hit breaks the gate, resets your combo and costs up to 100 points. The pink ring follows your best recorded run. Toggle it with **Ghost** before you play.
 
-Bronze starts at 1,000 points, Silver at 2,500 and Gold at 4,000. Use **Share** after a Sprint to send a link that sets your score as the target. Only the target travels with the link. Your ghost stays on your device. Sprint scores are separate from global rankings.
+Bronze starts at 1,000 points, Silver at 2,500 and Gold at 4,000. Use **Share** after a Sprint to send a link that sets your score as the target. Only the target travels with the link. Sprint scores are separate from global rankings.
 
 ## Unlocks and badges
 
@@ -77,7 +77,19 @@ Five more balls unlock between levels. Earn **Rose** at 100 XP, **Solar** at 300
 | Collector | Collect 100 orbs across runs  |
 | Endurance | Survive 60 seconds in one run |
 
-XP, unlocks, profile stats and your Sprint ghost stay in this browser. Clearing site data removes them. Profile stats count runs played since the profile feature launched.
+## Accounts and cloud saves
+
+Play immediately as a guest. Open the **player icon** beside Settings to create a passkey or sign back in. Your first cloud save includes your guest progress. Keep access to the passkey in your password manager so you can sign in on another device.
+
+| Feature              | How it works                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cloud save           | Syncs XP, mission progress, profile stats, cosmetics, best scores and your best Sprint ghost.                                                     |
+| Daily reward         | Claim 20 XP once per UTC day under **My pilot**.                                                                                                  |
+| Friends              | Exchange 12-character codes to follow a rival, compare linked Endless scores and race their Sprint target. Each player adds the other separately. |
+| Import guest records | Keeps the higher XP, stats and best scores when you already have an account.                                                                      |
+| Sign out             | Returns to this browser's separate guest save.                                                                                                    |
+
+Guest progress lives in this browser. Clearing site data deletes guest records and unsynced changes. If you play offline, reconnect and check **My pilot → Sync progress** before switching devices. Friends with your code can see your pilot name, avatar, level and scores.
 
 ## Settings
 
@@ -112,7 +124,7 @@ Open the address Vite prints. Local scores, preferences and gameplay work withou
 
 ## Leaderboard
 
-Each global board shows the top 50 runs. Tied scores share a rank. Your pilot name and score are public.
+A check mark identifies a score submitted from a signed-in account. Scores are checked for plausibility. The server does not replay runs. Each global board shows the top 50 runs. Tied scores share a rank. Your pilot name and score are public.
 
 | Board    | Mode    | Reset               |
 | -------- | ------- | ------------------- |
@@ -124,7 +136,9 @@ If the server is unavailable, the board shows up to ten runs saved in this brows
 
 ### Database setup
 
-The live game uses Neon Postgres.
+The live game uses Neon Postgres. For accounts, run [accounts.sql](supabase/accounts.sql) after [schema.sql](supabase/schema.sql) and configure `DATABASE_URL`. Use the same HTTPS origin for `VITE_SITE_URL` and your live game. For local passkey testing use localhost. The Supabase-only configuration supports guest rankings.
+
+Optional Google sign-in uses Clerk. Enable Google in your Clerk application, configure the game origin, and set `VITE_CLERK_PUBLISHABLE_KEY` and the server-only `CLERK_SECRET_KEY` before building. Passkeys and Clerk identities have separate saves.
 
 For your own deployment, create a Neon or Supabase database and run [schema.sql](supabase/schema.sql) once in its SQL editor. Use `DATABASE_URL` for Neon or both Supabase variables for Supabase. Row level security allows public reads. The [server functions](api/) validate submissions and write scores. Nicknames and scores are public.
 

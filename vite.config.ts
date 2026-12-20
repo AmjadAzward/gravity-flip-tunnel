@@ -6,9 +6,17 @@ export default defineConfig(({ mode }) => {
     '',
   )
   return {
+    define: {
+      'import.meta.env.VITE_CLERK_PUBLISHABLE_KEY': JSON.stringify(
+        loadEnv(mode, process.cwd()).VITE_CLERK_PUBLISHABLE_KEY ||
+          process.env.CLERK_PUBLISHABLE_KEY ||
+          process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ||
+          '',
+      ),
+    },
     build: { chunkSizeWarningLimit: 650 },
     plugins: [
-      localApi(loadEnv(mode, process.cwd(), ['SUPABASE_', 'DATABASE_URL'])),
+      localApi(loadEnv(mode, process.cwd(), ['SUPABASE_', 'DATABASE_URL', 'CLERK_'])),
       {
         name: 'social-links',
         transformIndexHtml(html) {

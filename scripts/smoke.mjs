@@ -52,6 +52,9 @@ try {
   offline = false
   await page.click('#back')
   await page.click('#daily')
+  await page.click('#accountButton')
+  await page.waitForSelector('#register')
+  await page.click('#guest')
   await page.click('#play')
   await page.keyboard.press('Space')
   await page.evaluate(() => window.dispatchEvent(new Event('blur')))

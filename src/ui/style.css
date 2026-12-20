@@ -2118,3 +2118,191 @@ body:has(#card:not([hidden])) nav {
 #career > div:first-of-type span {
   text-transform: capitalize;
 }
+
+#accountButton.member {
+  color: var(--pilot);
+  border-color: var(--pilot);
+}
+#account {
+  width: min(394px, 94vw);
+  max-height: calc(var(--visible-height, 100dvh) - 30px);
+  margin: auto;
+  padding: 18px;
+  border: 1px solid #7464af;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at top right, #392663, transparent 65%), #100e2c;
+  color: white;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+#account::backdrop {
+  background: #05031bbc;
+}
+#account h2 {
+  font-size: 21px;
+  margin: 0;
+}
+#account button,
+#account input {
+  min-height: 44px;
+  font-size: 14px;
+  padding: 9px;
+  border-radius: 13px;
+}
+#exitAccount {
+  width: 44px;
+  font-size: 21px !important;
+}
+#account :is(#guestPanel, #details, #social) > button {
+  width: 100%;
+  margin-top: 9px;
+}
+#account button.primary {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+#account p,
+#account small,
+#accountStatus,
+#rivals {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c7c4e2;
+  display: block;
+  margin: 10px 0 0;
+  padding: 0;
+}
+#identity {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: #09091e99;
+  border: 1px solid #7166b268;
+  padding: 13px;
+  border-radius: 18px;
+  margin: 14px 0;
+}
+#identity strong {
+  overflow-wrap: anywhere;
+}
+#identity small {
+  margin: 2px 0;
+  color: #ffda78;
+}
+#portrait,
+#avatars button {
+  background: radial-gradient(circle at 33% 23%, white, var(--pilot) 35%, #161741 115%);
+  border-radius: 50%;
+  color: #071238;
+}
+#portrait {
+  display: grid;
+  place-items: center;
+  flex: none;
+  font: italic 900 24px Arial;
+  width: 50px;
+  height: 50px;
+}
+#account h3 {
+  font-size: 13px;
+  color: #c9c4ef;
+  margin: 14px 0 6px;
+}
+#avatars {
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+}
+#account #avatars button {
+  width: 14%;
+  min-height: 0;
+  aspect-ratio: 1;
+  border: 3px solid #171333;
+}
+#avatars button[aria-pressed='true'] {
+  outline: 2px solid white;
+}
+#account label {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+#account input {
+  font-size: 16px;
+  background: #090921;
+  color: white;
+  border: 1px solid #6b5aab;
+}
+#accountStatus {
+  color: var(--aqua);
+  text-align: center;
+}
+#accountStatus:empty {
+  display: none;
+}
+#dailyReward,
+#google {
+  background: #77f6ff;
+  color: #090a24;
+}
+#dailyReward:disabled {
+  background: #163440;
+  color: #82eada;
+}
+#account #logout,
+#account #guest {
+  background: none;
+  border: none;
+  color: #d4cbed;
+}
+#addFriend,
+#rivals article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+#addFriend input,
+#rivals article div {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+#rivals a {
+  color: var(--aqua);
+}
+#rivals button {
+  width: 40px;
+}
+@media (max-width: 370px) {
+  nav {
+    gap: 4px;
+  }
+  #goalCount {
+    display: none;
+  }
+  #openGoals {
+    gap: 4px;
+  }
+}
+
+.gainRow {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
+}
+#reward {
+  min-width: 0;
+}
+#saveXP {
+  align-self: end;
+  background: #153e4c;
+  color: var(--aqua);
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 6px;
+  height: 42px;
+}
+.gainRow:has(#saveXP:not([hidden])) #rewardText {
+  font-size: 11px;
+}

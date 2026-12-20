@@ -1,12 +1,12 @@
 import { weekStart } from '../game/week'
 import { api } from '../net/api'
 import { el, nickname, bestKey, show } from './menu'
-import { save, read } from '../utils/storage'
+import { save, read, pilot } from '../utils/storage'
 import type { Run } from '../game/run'
 import { today, type RankedMode as Mode } from '../game/rng'
 let weekly = false
 const weekKey = () => 'week:' + weekStart(today())
-type Row = { id: string; name: string; score: number; survivalMs: number }
+type Row = { linked?: boolean; id: string; name: string; score: number; survivalMs: number }
 export let boardMode: Mode = 'daily'
 let submission = 0,
   request = 0
@@ -37,6 +37,7 @@ export async function submit(run: Run) {
   rank.textContent = 'Checking rank…'
   try {
     const result = await api<{ id: string; rank: number }>('submit-score', {
+      pilot,
       name,
       score,
       mode,
@@ -83,7 +84,7 @@ function renderRows(rows: Row[], mine: string, local: boolean) {
     const seconds = Math.floor(row.survivalMs / 1000)
     for (const value of [
       '#' + place,
-      row.name + (own ? ' · You' : ''),
+      row.name + (row.linked ? ' ✓' : '') + (own ? ' · You' : ''),
       Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'),
       row.score.toLocaleString('en-US'),
     ]) {
@@ -101,8 +102,8 @@ export async function load(mode: Mode, week = false) {
   const token = ++request,
     daily = mode === 'daily',
     key = week ? weekKey() : bestKey(mode, today())
-  const best = Number(read(key)),
-    posted = read('posted:' + key)
+  const best = Number(read(key))
+  let posted = read('posted:' + key)
   el('today').ariaPressed = String(daily)
   el('week').ariaPressed = String(week)
   el('all').ariaPressed = String(!daily && !week)
@@ -115,6 +116,21 @@ export async function load(mode: Mode, week = false) {
   show('columns', false)
   show('noScores', false)
   try {
+    if (pilot) {
+      const record = await api<{ id?: string; score?: number }>('account', {
+        action: 'record',
+        mode,
+        week,
+        code: pilot,
+      }).catch(() => null)
+      if (token !== request) return
+      if (record?.id && record.score !== undefined) {
+        save('id' + key, record.id)
+        save('posted:' + key, String(record.score))
+        posted = String(record.score)
+        if (record.score > best) el('boardBest').textContent = record.score.toLocaleString('en-US')
+      }
+    }
     const { rows, rank } = await api<{ rows: Row[]; rank?: number }>(
       'leaderboard?mode=' +
         mode +

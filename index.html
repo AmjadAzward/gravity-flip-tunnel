@@ -59,6 +59,12 @@
     <canvas></canvas>
     <div id="loading">ENTERING TUNNEL…</div>
     <nav>
+      <button id="accountButton" aria-label="Player account" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21v-2a8 6 0 0 1 16 0v2" />
+        </svg>
+      </button>
       <button id="settings" aria-label="Settings">
         <svg viewBox="0 0 24 24">
           <path d="M4 7h5m4 0h7M4 17h9m4 0h3" />
@@ -233,9 +239,12 @@
           </div>
         </dl>
         <div id="runStatus">
-          <button id="reward" aria-haspopup="dialog">
-            <b id="gain"></b><span id="rewardText"></span><span aria-hidden="true">›</span>
-          </button>
+          <div class="gainRow">
+            <button id="reward" aria-haspopup="dialog">
+              <b id="gain"></b><span id="rewardText"></span><span aria-hidden="true">›</span>
+            </button>
+            <button id="saveXP" hidden>Save XP</button>
+          </div>
           <p id="rank" role="status"></p>
         </div>
         <button class="primary" id="retry">
@@ -309,6 +318,60 @@
       </div>
       <button id="close" class="primary">Done</button>
     </section>
+    <dialog id="account" aria-labelledby="accountTitle">
+      <div class="missionHead">
+        <h2 id="accountTitle">Save your progress</h2>
+        <button id="exitAccount" aria-label="Close account">×</button>
+      </div>
+      <div id="identity">
+        <b id="portrait"></b>
+        <div><strong id="pilotName"></strong><small id="pilotXP"></small></div>
+      </div>
+      <div id="guestPanel">
+        <p>
+          Keep your XP, unlocks and best runs across devices. Your first save includes your guest
+          progress.
+        </p>
+        <button id="google" hidden>Continue with Google</button>
+        <button id="register" class="primary">Create a passkey</button>
+        <button id="login">Sign in with a passkey</button>
+        <small>Use your device lock or password manager. Keep your passkey to sign in again.</small>
+        <button id="guest">Continue as guest</button>
+      </div>
+      <div id="memberPanel" hidden>
+        <div class="tabs">
+          <button id="myPilot" aria-pressed="true">My pilot</button
+          ><button id="friends" aria-pressed="false">Friends</button>
+        </div>
+        <div id="details">
+          <h3>Avatar</h3>
+          <div id="avatars"></div>
+          <label>Pilot name<input id="pilotInput" placeholder="Pilot" maxlength="16" /></label>
+          <button id="dailyReward" disabled>Daily reward · +20 XP</button>
+          <button id="syncNow">Sync progress</button>
+          <button id="import">Import guest records</button>
+          <small>Import keeps the higher XP, stats and best scores from each save.</small>
+          <button id="logout">Sign out</button>
+        </div>
+        <div id="social" hidden>
+          <button id="copyCode"></button
+          ><small
+            >Share your code to let friends see your pilot name, avatar, level and scores.</small
+          >
+          <form id="addFriend">
+            <input
+              aria-label="Friend code"
+              placeholder="Friend code"
+              id="friendCode"
+              maxlength="12"
+              required
+            /><button>Add rival</button>
+          </form>
+          <div id="rivals"></div>
+        </div>
+      </div>
+      <div id="accountStatus" role="status"></div>
+    </dialog>
     <dialog id="missions" aria-labelledby="missionTitle">
       <div class="missionHead">
         <h2 id="missionTitle"></h2>

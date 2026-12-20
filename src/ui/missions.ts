@@ -8,7 +8,7 @@ import { read, save } from '../utils/storage'
 import { el, show, nickname } from './menu'
 import { setOrb } from '../render/scene'
 
-const stats = career(read('career'))
+let stats = career(read('career'))
 function profilePanel() {
   const panel = el('career')
   const title = document.createElement('h3')
@@ -142,6 +142,7 @@ export function reward(run: Run) {
   const level = playerLevel(player.xp)
   const ratio = (player.xp - threshold(level)) / (threshold(level + 1) - threshold(level))
   el('reward').style.setProperty('--earned', ratio * 100 + '%')
+  if (promoted || unlocked.length) dispatchEvent(new Event('firstunlock'))
   if (promoted) levelUp()
   const message = unlocked.length
     ? unlocked.length === 1
@@ -165,6 +166,13 @@ function tab(selected: string) {
   dialog.scrollTop = 0
 }
 export function initMissions() {
+  addEventListener('cloudloaded', () => {
+    stats = career(read('career'))
+    player = profile(read('progress'), today())
+    if (document.activeElement !== nickname) nickname.value = read('name')
+    update()
+    if (el('showProfile').ariaPressed === 'true') profilePanel()
+  })
   update()
   el('missionInfo').textContent =
     'All modes count. Each goal earns ' + bonus + ' XP. Resets at midnight UTC.'
