@@ -2,7 +2,7 @@
 
 <a href="https://gravity-flip-tunnel.vercel.app/"><img src="docs/assets/banner.svg" alt="Gravity Flip Tunnel" width="100%" /></a>
 
-[**Play now**](https://gravity-flip-tunnel.vercel.app/) · [How to play](#how-to-play) · [Local setup](#local-setup) · [Leaderboard](#leaderboard) · [Deployment](#deployment)
+[**Play now**](https://gravity-flip-tunnel.vercel.app/) · [How to play](#how-to-play) · [Unlocks](#unlocks-and-badges) · [Settings](#settings) · [Leaderboard](#leaderboard) · [Local setup](#local-setup) · [Deployment](#deployment)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-WebGL_2-6841DA?style=for-the-badge&logo=threedotjs&logoColor=white)
@@ -40,7 +40,7 @@ Collect ten consecutive orbs for six seconds of **Fever**, a rainbow trail, an e
 | Mint   | Phase through gates for 2.5 seconds                |
 | Purple | Slow motion for 4 seconds outside Sprint           |
 
-A new power-up replaces the previous one. **Settings → Style** has four tunnel palettes and trails that unlock at levels 1, 2, 3 and 5. Low graphics and reduced effects hide particles. **Missions → Profile** tracks lifetime stats and six badges on this device from the first run after this update.
+Power-ups start on the fourth gate and appear every five gates after that. Each replaces the previous one. Sprint skips slow motion so your ghost stays in sync.
 
 ## Sprint challenges
 
@@ -48,26 +48,46 @@ A new power-up replaces the previous one. **Settings → Style** has four tunnel
 
 Bronze starts at 1,000 points, Silver at 2,500 and Gold at 4,000. Use **Share** after a Sprint to send a link that sets your score as the target. Only the target travels with the link. Your ghost stays on your device. Sprint scores are separate from global rankings.
 
-## Levels, missions and balls
+## Unlocks and badges
 
-Open **Missions** to see three goals that rotate at midnight UTC. All modes count. Earn 5 XP per completed run, 1 per second survived, 3 per orb and 40 per completed mission. Tap the XP row on the results card or open **Missions → Balls** to equip a ball. Levels use lifetime XP and never reset with the Daily course. Your XP and collection stay in this browser and do not affect rankings.
+Open **Missions** for three goals that refresh at midnight UTC. All modes count. Earn 5 XP per finished run, 1 per full second, 3 per orb, 25 per Fever and 40 per completed mission.
 
-| Level | XP    | Ball    |
-| ----- | ----- | ------- |
-| 2     | 50    | Bolt    |
-| 3     | 200   | Nova    |
-| 4     | 450   | Prism   |
-| 5     | 800   | Heart   |
-| 6     | 1,250 | Crown   |
-| 8     | 2,450 | Eclipse |
+Equip a ball in **Missions → Balls** and a particle trail in **Settings → Style**. Unlocks use total XP, so equipping an item costs nothing.
 
-The six original colors are still available at their original XP thresholds. Levels continue after the last unlock.
+| Level | Total XP | Ball    | Trail   |
+| ----- | -------- | ------- | ------- |
+| 1     | 0        | Ice     | Classic |
+| 2     | 50       | Bolt    | Ember   |
+| 3     | 200      | Nova    | Helix   |
+| 4     | 450      | Prism   | —       |
+| 5     | 800      | Heart   | Prism   |
+| 6     | 1,250    | Crown   | —       |
+| 8     | 2,450    | Eclipse | —       |
 
-## Soundtrack
+Five more balls unlock between levels. Earn **Rose** at 100 XP, **Solar** at 300, **Violet** at 650, **Lime** at 1,100 and **Ember** at 1,800.
 
-Press Play to start the original 128 BPM synth loop. Higher combos add echoes, extra percussion and a second melody. Adjust **Settings → Music** independently of game sounds, or use the speaker button to mute everything.
+**Missions → Profile** shows your total runs, points, orbs, Fever activations, shield saves and power-ups, plus your best combo and longest run.
 
-[Clip mode](https://gravity-flip-tunnel.vercel.app/?clip=1) hides the HUD and steadies the camera. [FPS mode](https://gravity-flip-tunnel.vercel.app/?debug=1) shows performance and quality level. Settings include nickname, graphics quality and reduced effects.
+| Badge     | How to earn it                |
+| --------- | ----------------------------- |
+| Launch    | Finish a run                  |
+| Surge     | Reach a ×5 combo              |
+| Rescue    | Absorb a hit with a shield    |
+| Ignition  | Trigger Fever                 |
+| Collector | Collect 100 orbs across runs  |
+| Endurance | Survive 60 seconds in one run |
+
+XP, unlocks, profile stats and your Sprint ghost stay in this browser. Clearing site data removes them. Profile stats count runs played since the profile feature launched.
+
+## Settings
+
+Open the gear during a run to pause and adjust your settings.
+
+- **Gameplay** lets you edit your pilot name, set graphics to Auto, High, Medium or Low, adjust music volume and reduce effects.
+- **Style** lets you choose **Neon**, **Magma**, **Abyss** or **Orbit** and equip a trail. Low graphics and reduced effects hide trails.
+- **Audio** starts when you press Play. The 128 BPM synth track adds layers as your combo rises. Set Music to zero to keep sound effects, or use the speaker button to mute everything.
+
+[Clip mode](https://gravity-flip-tunnel.vercel.app/?clip=1) hides the HUD and steadies the camera. [FPS mode](https://gravity-flip-tunnel.vercel.app/?debug=1) shows frame rate and graphics quality.
 
 ## Local setup
 
@@ -79,22 +99,34 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open the address Vite prints. Local scores, preferences and gameplay work without a database.
+Open the address Vite prints. Local scores, preferences and gameplay work without a database. Run `npm run build` before previewing or running the browser tests.
 
 | Command                                        | Purpose                                                                             |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `npm test`                                     | Check Daily courses, gate layouts, shields, replay and score validation             |
+| `npm test`                                     | Check gameplay, Fever, power-ups, profile stats, weekly resets and score validation |
 | `npm run build`                                | Type-check, bundle and generate the offline cache                                   |
 | `npm run preview`                              | Serve the static production build                                                   |
 | `npx playwright install chromium --only-shell` | Install the browser for smoke tests                                                 |
 | `npm run smoke`                                | Test the built game, retry, score image and offline reload with mocked rankings     |
-| `npm run mobile`                               | Test touch controls, viewport sizing and rotation across ten phone and tablet sizes |
+| `npm run mobile`                               | Test touch controls, settings, profile layout and rotation on phones and tablets    |
 
 ## Leaderboard
 
-Production uses Neon Postgres. Daily shows the top 50 runs for the current UTC day. Endless shows the top 50 for the week starting Monday at 00:00 UTC and across all time. Tied scores share a rank. Set a nickname in Settings before playing. If the server is unavailable, the board shows up to ten local runs per mode and Daily date. Local runs are not uploaded retroactively.
+Each global board shows the top 50 runs. Tied scores share a rank. Your pilot name and score are public.
 
-For your own deployment, create a Neon or Supabase database and run [schema.sql](supabase/schema.sql) once in its SQL editor. Use DATABASE_URL for Neon or both Supabase variables for Supabase. Row level security allows public reads. The [server functions](api/) validate submissions and write scores. Nicknames and scores are public.
+| Board    | Mode    | Reset               |
+| -------- | ------- | ------------------- |
+| Daily    | Daily   | Midnight UTC        |
+| Weekly   | Endless | Monday at 00:00 UTC |
+| All-time | Endless | Never               |
+
+If the server is unavailable, the board shows up to ten runs saved in this browser for the selected period. Offline scores stay local.
+
+### Database setup
+
+The live game uses Neon Postgres.
+
+For your own deployment, create a Neon or Supabase database and run [schema.sql](supabase/schema.sql) once in its SQL editor. Use `DATABASE_URL` for Neon or both Supabase variables for Supabase. Row level security allows public reads. The [server functions](api/) validate submissions and write scores. Nicknames and scores are public.
 
 | Variable                    | Where to set it                                                 |
 | --------------------------- | --------------------------------------------------------------- |
@@ -103,10 +135,8 @@ For your own deployment, create a Neon or Supabase database and run [schema.sql]
 | `SUPABASE_URL`              | Server only, the Supabase project URL                           |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only, the service role key                               |
 
-Set these in `.env.local` for development and in Vercel for production. Keep credentials out of Git and never give it a `VITE_` prefix. Restart Vite or redeploy after changing variables. Without database credentials, the game displays an offline notice for global rankings.
+Set these in `.env.local` for development and in Vercel for production. Keep credentials out of Git and never give them a `VITE_` prefix. Restart Vite or redeploy after changing variables. Without database credentials, the game displays an offline notice for global rankings.
 
 ## Deployment
 
 Import the repository into Vercel using the Vite preset. Build with `npm run build` and serve `dist`. This repository deploys from `main`. Set the production variables above, then verify the live game, browser icon and social preview.
-
-Before release, compare the Daily course on two devices, check FPS on a budget Android phone, test sharing on Android and iOS, verify the preview in a link debugger and record a 15-second clip.
