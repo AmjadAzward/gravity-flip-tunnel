@@ -1,3 +1,4 @@
+import { weekStart } from '../src/game/week.js'
 import { topScores } from '../server/neon.js'
 import { database, send, rank, type Request, type Response } from '../server/db.js'
 export default async function leaderboard(req: Request, res: Response) {
@@ -8,11 +9,12 @@ export default async function leaderboard(req: Request, res: Response) {
     score = params.get('score')
   if (
     (mode !== 'daily' && mode !== 'endless') ||
-    (scope !== 'today' && scope !== 'alltime') ||
+    (scope !== 'today' && scope !== 'alltime' && !(mode === 'endless' && scope === 'week')) ||
     (score !== null && (!/^\d{1,10}$/.test(score) || Number(score) > 2147483647))
   )
     return send(res, 400, { error: 'Invalid query' })
-  const date = scope === 'today' ? new Date().toISOString().slice(0, 10) : null
+  const today = new Date().toISOString().slice(0, 10)
+  const date = scope === 'week' ? weekStart(today) : scope === 'today' ? today : null
   try {
     const cache =
       score === null ? 'public, s-maxage=15, stale-while-revalidate=60' : 'private, no-store'

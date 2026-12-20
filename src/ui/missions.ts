@@ -1,11 +1,41 @@
+import { customize } from './customize'
+import { badges, career, record } from '../game/career'
 import { levelUp } from '../audio/synth'
 import { bonus, finish, missions, profile, skins, playerLevel, threshold } from '../game/progress'
 import { today } from '../game/rng'
 import type { Run } from '../game/run'
 import { read, save } from '../utils/storage'
-import { el, show } from './menu'
+import { el, show, nickname } from './menu'
 import { setOrb } from '../render/scene'
 
+const stats = career(read('career'))
+function profilePanel() {
+  const panel = el('career')
+  const title = document.createElement('h3')
+  title.textContent = (nickname.value.trim() || 'Pilot') + ' · This device'
+  const grid = document.createElement('div')
+  for (const [label, value] of Object.entries(stats)) {
+    const cell = document.createElement('span')
+    const amount = document.createElement('b')
+    amount.textContent = value.toLocaleString('en-US') + (label === 'longest' ? 's' : '')
+    cell.append(amount, label)
+    grid.append(cell)
+  }
+  const awards = document.createElement('div')
+  awards.className = 'awards'
+  for (const [name, goal, earned] of badges(stats)) {
+    const cell = document.createElement('span')
+    cell.classList.toggle('earned', earned)
+    const badge = document.createElement('b')
+    badge.textContent = (earned ? '✓ ' : '') + name
+    cell.append(badge, goal)
+    awards.append(cell)
+  }
+  const caption = document.createElement('h3')
+  caption.textContent =
+    'Badges · ' + badges(stats).filter((b) => b[2]).length + ' / ' + badges(stats).length
+  panel.replaceChildren(title, grid, caption, awards)
+}
 const ordered = [...skins].sort((a, b) => a.xp - b.xp)
 const dialog = el('missions') as HTMLDialogElement
 let player = profile(read('progress'), today())
@@ -19,6 +49,7 @@ function nextReward() {
 function update() {
   setOrb(skins[player.skin])
   const level = playerLevel(player.xp)
+  customize(level)
   const base = threshold(level),
     next = threshold(level + 1)
   el('levelBadge').textContent = 'LV ' + level
@@ -100,6 +131,10 @@ function refreshDay() {
 }
 export function reward(run: Run) {
   refreshDay()
+  const before = badges(stats)
+  record(stats, run)
+  save('career', JSON.stringify(stats))
+  const earned = badges(stats).find((b, i) => b[2] && !before[i][2])
   const { gained, unlocked, completed, promoted } = finish(player, run)
   persist()
   update()
@@ -114,27 +149,30 @@ export function reward(run: Run) {
       : unlocked.length + ' new balls'
     : completed
       ? completed + ' mission' + (completed === 1 ? '' : 's') + ' complete'
-      : nextReward()
+      : earned
+        ? earned[0] + ' badge'
+        : nextReward()
   el('rewardText').textContent = (promoted ? 'Level ' + level + ' · ' : '') + message
   el('reward').classList.toggle('promoted', promoted)
 }
-function tab(balls: boolean) {
-  show('collection', balls)
-  show('missionList', !balls)
-  el('showBalls').ariaPressed = String(balls)
-  el('showGoals').ariaPressed = String(!balls)
+const panels = { showGoals: 'missionList', showBalls: 'collection', showProfile: 'career' }
+function tab(selected: string) {
+  if (selected === 'showProfile') profilePanel()
+  for (const [id, panel] of Object.entries(panels)) {
+    show(panel, selected === id)
+    el(id).ariaPressed = String(selected === id)
+  }
   dialog.scrollTop = 0
 }
 export function initMissions() {
   update()
   el('missionInfo').textContent =
     'All modes count. Each goal earns ' + bonus + ' XP. Resets at midnight UTC.'
-  el('showBalls').onclick = () => tab(true)
-  el('showGoals').onclick = () => tab(false)
+  for (const id of Object.keys(panels)) el(id).onclick = () => tab(id)
   for (const id of ['openGoals', 'reward'])
     el(id).onclick = () => {
       refreshDay()
-      tab(id === 'reward')
+      tab(id === 'reward' ? 'showBalls' : 'showGoals')
       dialog.showModal()
     }
   el('dismiss').onclick = () => dialog.close()

@@ -159,7 +159,7 @@ function tick() {
   if (state !== 'playing') return
   run.step()
   if (!run.sprint) replay.record(run)
-  music(run.ticks, run.combo)
+  music(run.ticks, run.combo, run.fever > 0)
   feedback(run, Number(record))
   if (run.finished && run.sprint) {
     if (run.score >= Number(record)) {

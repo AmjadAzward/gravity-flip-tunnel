@@ -86,7 +86,7 @@ export function profile(raw: string, day: string): Profile {
   return blank
 }
 export const bonus = 40
-export function finish(p: Profile, run: Summary) {
+export function finish(p: Profile, run: Summary & { bonusXP?: number }) {
   const before = p.xp
   let completed = 0
   if (p.day === run.date)
@@ -95,7 +95,8 @@ export function finish(p: Profile, run: Summary) {
       p.counts[i] = Math.min(m.goal, previous + m.value(run))
       if (previous < m.goal && p.counts[i] === m.goal) completed++
     })
-  const gained = 5 + Math.floor(run.ticks / 60) + run.orbs * 3 + completed * bonus
+  const gained =
+    5 + Math.floor(run.ticks / 60) + run.orbs * 3 + completed * bonus + (run.bonusXP ?? 0)
   p.xp += gained
   const unlocked = skins.filter((s) => s.xp > before && s.xp <= p.xp)
   return { gained, completed, unlocked, promoted: playerLevel(p.xp) > playerLevel(before) }

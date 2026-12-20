@@ -1,3 +1,4 @@
+import { powerAt, feverDuration, extension } from './boosts'
 import { Sprint, course, sprintTicks, penalty } from './sprint'
 import { random, today, type Mode } from './rng'
 import { chunks } from './chunks'
@@ -21,6 +22,14 @@ export class Run {
   charge = 0
   saves = 0
   orbs = 0
+  power = 0
+  remaining = 0
+  fever = 0
+  fevers = 0
+  streak = 0
+  bonusXP = 0
+  lastOrb = -2
+  powerUps = 0
   closeCalls = 0
   shattered = -1
   burstTick = -100
@@ -58,7 +67,13 @@ export class Run {
   step() {
     if (this.finished) return
     this.ticks++
-    this.speed = Math.min(cap, 18 + this.ticks / 180)
+    if (this.fever) this.fever--
+    if (this.remaining > 0) {
+      this.remaining--
+      if (!this.remaining) this.power = 0
+    }
+    this.speed = Math.min(cap, 18 + this.ticks / 180) * (this.power === 4 ? 0.67 : 1)
+    if (this.power === 2 && this.ticks % 60 === 0) this.bonusXP++
     this.distance += this.speed / 60
     this.previous = this.y
     this.y +=
@@ -71,11 +86,18 @@ export class Run {
     const i = Math.round((this.distance - 42) / gap)
     if (i >= 0) {
       const dz = 42 + i * gap - this.distance
+      const limit = 2.55 - extension(i, this.ticks)
+      if (dz < -0.94 && this.lastOrb !== i) this.streak = 0
       const side = this.mask(i) & 1 ? -1 : 1
       // A broken shield removes the gate for every remaining collision tick.
       if (this.shattered === i) return this.finishTick()
-      if (Math.abs(dz) < 1.15 && this.y * side > 2.55) {
-        if (!this.shield && this.sprint) {
+      if (Math.abs(dz) < 1.15 && this.y * side > limit) {
+        if (this.power === 3) {
+          this.shattered = i
+          this.burstTick = this.ticks
+          this.burstY = this.y
+          this.event = 5
+        } else if (!this.shield && this.sprint) {
           this.sprint.lost = Math.min(this.score, penalty)
           this.points -= this.sprint.lost
           this.sprint.hits++
@@ -98,14 +120,28 @@ export class Run {
       }
       if (
         this.pickup !== i &&
-        ((Math.abs(dz) < 0.94 && this.y * side < -3.38) ||
-          (dz <= -1.15 && dz > -1.15 - this.speed / 60 && this.y * side > 1.7))
+        ((Math.abs(dz) < 0.94 && this.y * side < (this.power === 1 ? 0 : -3.38)) ||
+          (dz <= -1.15 && dz > -1.15 - this.speed / 60 && this.y * side > limit - 0.85))
       ) {
         this.pickup = i
         this.event = this.y * side < 0 ? 1 : 2
         if (this.event === 1) {
           this.points += 50
           this.orbs++
+          if (this.power === 2) this.bonusXP += 3
+          this.streak = this.lastOrb === i - 1 ? this.streak + 1 : 1
+          this.lastOrb = i
+          if (this.streak % 10 === 0) {
+            this.fever = feverDuration
+            this.fevers++
+            this.bonusXP += 25
+          }
+          const power = powerAt(i, !!this.sprint)
+          if (power) {
+            this.power = power
+            this.powerUps++
+            this.remaining = power === 3 ? 150 : 240
+          }
         } else this.closeCalls++
         this.charge = Math.min(fullCharge, this.charge + this.event)
         this.last = this.ticks

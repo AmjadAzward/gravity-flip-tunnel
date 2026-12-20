@@ -99,7 +99,7 @@ const hook = [
   [76, 0, 0, 71, 0, 68, 0, 0, 71, 0, 74, 0, 76, 0, 0, 0],
 ]
 const pitch = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
-function beat(context: AudioContext, out: AudioNode, t: number, combo: number) {
+function beat(context: AudioContext, out: AudioNode, t: number, combo: number, fever: boolean) {
   const bar = step >> 4,
     i = step % 16,
     root = bass[bar],
@@ -120,9 +120,13 @@ function beat(context: AudioContext, out: AudioNode, t: number, combo: number) {
     const f = pitch(root + 24 + (i === 5 || i === 13 ? 7 : 0))
     voice(context, out, t, f, f, 0.18, 0.055, 'triangle')
   }
+  if (fever && i % 2 === 0) {
+    const f = pitch(root + 36 + (i % 8 === 2 ? 7 : i % 8 === 4 ? 12 : 0))
+    voice(context, out, t + 0.035, f, f, 0.135, 0.075, 'sine')
+  }
   step = (step + 1) % 128
 }
-export function music(tick: number, combo: number) {
+export function music(tick: number, combo: number, fever: boolean) {
   if (!ctx || !bus || muted || !musicVolume || ctx.state !== 'running') return
   if (!active || tick === 1) {
     if (tick === 1) step = 0
@@ -133,7 +137,7 @@ export function music(tick: number, combo: number) {
   const now = ctx.currentTime
   if (next < now) next = now + 0.01
   while (next < now + 0.12) {
-    beat(ctx, bus, next, combo)
+    beat(ctx, bus, next, combo, fever)
     next += 60 / 128 / 4
   }
 }

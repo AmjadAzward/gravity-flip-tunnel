@@ -144,6 +144,7 @@
       <div id="scorebox">
         <div class="scoreline"><b id="points">0</b><span id="combo">×1</span></div>
         <div id="stats"></div>
+        <div id="boost"></div>
       </div>
       <div id="clockBar" hidden><div id="remaining"></div></div>
       <div id="moment"></div>
@@ -165,7 +166,8 @@
         <button id="back" aria-label="Back to menu">×</button>
       </div>
       <div class="tabs" role="group" aria-label="Ranking period">
-        <button id="today">Daily · Today</button><button id="all">Endless · All-time</button>
+        <button id="today">Daily</button><button id="week">Weekly</button
+        ><button id="all">All-time</button>
       </div>
       <div class="personalRow">
         <div><span>Your best</span><b id="boardBest"></b></div>
@@ -263,29 +265,48 @@
       </section>
     </div>
     <section class="panel" hidden tabindex="-1" id="options">
-      <h2>Settings</h2>
-      <label
-        >Nickname<input
-          id="nickname"
-          maxlength="16"
-          placeholder="Pilot"
-          enterkeyhint="done"
-          autocomplete="nickname"
-      /></label>
-      <label
-        >Quality<select id="quality">
-          <option>Auto</option>
-          <option>High</option>
-          <option>Medium</option>
-          <option>Low</option>
-        </select></label
-      >
-      <label class="music-control"
-        >Music <input type="range" min="0" max="100" step="5" id="musicVolume" /><span
-          id="volumeLabel"
-        ></span
-      ></label>
-      <label>Reduce effects<input type="checkbox" id="reduce" /></label>
+      <h2>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 7h4m6 0h10M2 17h10m6 0h4" />
+          <circle cx="9" cy="7" r="3" />
+          <circle cx="15" cy="17" r="3" /></svg
+        >Settings
+      </h2>
+      <div class="tabs">
+        <button id="generalTab" aria-pressed="true">Gameplay</button
+        ><button id="styleTab" aria-pressed="false">Style</button>
+      </div>
+      <div id="general">
+        <label
+          >Pilot name<input
+            id="nickname"
+            maxlength="16"
+            placeholder="Pilot"
+            enterkeyhint="done"
+            autocomplete="nickname"
+        /></label>
+        <label
+          >Graphics<select id="quality">
+            <option>Auto</option>
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select></label
+        >
+        <label class="music-control"
+          >Music <input type="range" min="0" max="100" step="5" id="musicVolume" /><span
+            id="volumeLabel"
+          ></span
+        ></label>
+        <label>Reduce effects<input type="checkbox" id="reduce" /></label>
+      </div>
+      <div id="stylePanel" hidden>
+        <h3>Tunnel</h3>
+        <div id="zones"></div>
+        <h3>Particle trail</h3>
+        <div id="trails"></div>
+        <small id="trailHint"></small>
+      </div>
       <button id="close" class="primary">Done</button>
     </section>
     <dialog id="missions" aria-labelledby="missionTitle">
@@ -297,14 +318,16 @@
       <progress id="levelBar" aria-label="Player level progress"></progress>
       <div id="toLevel"></div>
       <div class="tabs" role="group" aria-label="Player progress">
-        <button id="showGoals">Daily missions</button>
-        <button id="showBalls">Balls <span id="owned"></span></button>
+        <button id="showGoals">Missions</button>
+        <button id="showBalls">Balls <span id="owned"></span></button
+        ><button id="showProfile">Profile</button>
       </div>
       <div id="missionList">
         <p id="missionInfo"></p>
         <div id="goals"></div>
         <p class="xpGuide">Each run earns 5 XP, plus 1 XP per second and 3 XP per orb.</p>
       </div>
+      <div id="career" hidden></div>
       <div id="collection" hidden>
         <div id="colors"></div>
         <p id="next"></p>

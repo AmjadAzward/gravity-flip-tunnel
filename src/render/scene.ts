@@ -1,3 +1,4 @@
+import { extension, boostColors, powerAt } from '../game/boosts'
 import type { Skin } from '../game/progress'
 import { skins } from '../game/progress'
 import { tier, pixelRatio } from './quality'
@@ -97,26 +98,34 @@ for (let j = 0; j < rows; j++)
       dummy.scale.set(k === 1 ? (i % 2 === 0 ? 0.085 : 0.032) : 1.99, k === 2 ? 0.085 : 4, 1)
       dummy.updateMatrix()
       tiles.setMatrixAt(idx, dummy.matrix)
-      tiles.setColorAt(
-        idx,
-        color.setHex(
-          k === 0
-            ? i % 2
-              ? 0x121037
-              : 0x191244
-            : k === 1
-              ? i % 4 === 0
-                ? 0x49faff
-                : i % 2 === 0
-                  ? 0xe341ff
-                  : 0x6453ff
-              : j % 4
-                ? 0x584cbc
-                : 0xe445ff,
-        ),
-      )
     }
   }
+const zones = [
+  [0x060519, 0x121037, 0x191244, 0x49faff, 0xe341ff, 0x6453ff, 0x584cbc, 0xe445ff],
+  [0x150512, 0x341023, 0x240722, 0xffac50, 0xff3262, 0xe45045, 0x9c3050, 0xff963a],
+  [0x021724, 0x06273a, 0x081736, 0x44ffbc, 0x00baff, 0x197db0, 0x147999, 0x57ffe2],
+  [0x110d23, 0x211939, 0x171530, 0xfff5ac, 0xb6adff, 0x957ee0, 0x55447d, 0xfacb76],
+]
+let zone = -1,
+  style = 0
+export function setStyle(index: number, trail: number) {
+  style = trail
+  if (zone === index) return
+  zone = index
+  const palette = zones[index]
+  fog.color.setHex(palette[0])
+  ;(scene.background as Color).copy(fog.color)
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < n; i++) {
+      const base = (j * n + i) * 3
+      const stripe = index === 2 ? (i + j) % 4 : i % 4
+      tiles.setColorAt(base, color.setHex(palette[1 + ((index === 1 ? j : i) % 2)]))
+      tiles.setColorAt(base + 1, color.setHex(palette[stripe === 0 ? 3 : stripe === 2 ? 4 : 5]))
+      tiles.setColorAt(base + 2, color.setHex(palette[j % 4 ? 6 : 7]))
+    }
+  tiles.instanceColor!.needsUpdate = true
+}
+setStyle(0, 0)
 export function draw(distance: number) {
   tiles.position.z = distance % 16
   renderer.render(scene, camera)
@@ -193,7 +202,9 @@ const halo = new InstancedMesh(
 scene.add(player, walls, gems, halo)
 walls.frustumCulled = gems.frustumCulled = halo.frustumCulled = false
 const orbColor = new Color(0x00edff),
-  gold = new Color(0xffd943)
+  pickupColors = boostColors.map((c) => new Color(c)),
+  fire = new Color(0xff4928),
+  sun = new Color(0xfff689)
 const palettes = [0xffffff, 0xff68e0, 0x69ffcc, 0xffad53].map((c) => new Color(c))
 function glow(y: number, z: number, c: Color, h: number) {
   for (let j = 0; j < 3; j++) {
@@ -252,7 +263,7 @@ export function render(run: Run, alpha: number, reduced = false, menu = false, c
     g = 0,
     h = 0
   dummy.rotation.set(0, 0, 0)
-  const aura = run.shield ? mint : orbColor
+  const aura = run.power === 3 ? pickupColors[3] : run.shield ? mint : orbColor
   h = glow(yNow, -10, aura, h)
   ring.visible = run.shield
   ring.position.copy(player.position)
@@ -275,11 +286,25 @@ export function render(run: Run, alpha: number, reduced = false, menu = false, c
   dummy.rotation.z = 0
   trail.count = tier && !reduced ? 14 : 0
   for (let i = 0; i < trail.count; i++) {
-    dummy.position.set(0, run.history[(run.ticks + 180 - i) % 180], -10 + i * 0.21)
+    const phase = i * 0.85 - run.ticks * 0.18
+    dummy.position.set(
+      style === 2 || run.fever ? 0.24 * Math.sin(phase) : 0,
+      run.history[(run.ticks + 180 - i) % 180],
+      -10 + i * 0.21,
+    )
     dummy.scale.setScalar(0.34 - i * 0.022)
     dummy.updateMatrix()
     trail.setMatrixAt(i, dummy.matrix)
-    trail.setColorAt(i, aura)
+    trail.setColorAt(
+      i,
+      run.fever || style === 3
+        ? color.setHSL(((i * 5 + run.ticks) % 70) / 70, 0.95, 0.58)
+        : style === 1
+          ? color.lerpColors(sun, fire, i / 10)
+          : style === 2
+            ? pickupColors[4]
+            : aura,
+    )
   }
   const start = Math.max(0, Math.floor((d - 42) / gap))
   for (let i = start; i < start + 6; i++) {
@@ -288,21 +313,26 @@ export function render(run: Run, alpha: number, reduced = false, menu = false, c
     if (i === run.shattered || z > 1 || z < -fog.far) continue
     if (!run.collected(i)) {
       const y = mask & 1 ? 4.42 : -4.42
-      h = glow(y, z, gold, h)
-      dummy.scale.setScalar(0.36)
+      const power = powerAt(i, !!run.sprint),
+        gem = pickupColors[power]
+      h = glow(y, z, gem, h)
+      dummy.scale.setScalar(power ? 0.49 : 0.36)
       dummy.updateMatrix()
       gems.setMatrixAt(g, dummy.matrix)
-      gems.setColorAt(g++, gold)
+      gems.setColorAt(g++, gem)
     }
     dummy.scale.set(1, 1, 1)
     for (let j = 0; j < n; j++)
       if (mask & (1 << j)) {
         const a = (j * Math.PI) / 8
-        dummy.position.set(4 * Math.sin(a), -4 * Math.cos(a), z)
+        const reach = j === 0 || j === 8 ? extension(i, run.ticks) : 0,
+          r = 4 - reach / 2
+        dummy.scale.y = 1 + reach / 2
+        dummy.position.set(r * Math.sin(a), -r * Math.cos(a), z)
         dummy.rotation.z = a
         dummy.updateMatrix()
         walls.setMatrixAt(w, dummy.matrix)
-        walls.setColorAt(w++, color.setHex(j % 2 ? 0xd41257 : 0xff2858))
+        walls.setColorAt(w++, color.setHex(reach ? 0xff6530 : j % 2 ? 0xd41257 : 0xff2858))
       }
   }
   walls.count = w

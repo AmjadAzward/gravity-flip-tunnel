@@ -1,8 +1,11 @@
+import { weekStart } from '../game/week'
 import { api } from '../net/api'
 import { el, nickname, bestKey, show } from './menu'
 import { save, read } from '../utils/storage'
 import type { Run } from '../game/run'
 import { today, type RankedMode as Mode } from '../game/rng'
+let weekly = false
+const weekKey = () => 'week:' + weekStart(today())
 type Row = { id: string; name: string; score: number; survivalMs: number }
 export let boardMode: Mode = 'daily'
 let submission = 0,
@@ -22,9 +25,13 @@ export async function submit(run: Run) {
   const key = bestKey(mode, date)
   const name = nickname.value.trim() || 'Pilot'
   const survivalMs = Math.ceil((ticks * 1000) / 60)
-  const recent = localRows(key)
-  recent.push({ id: String(Date.now()), name, score, survivalMs })
-  save('runs:' + key, JSON.stringify(recent.sort((a, b) => b.score - a.score).slice(0, 10)))
+  const keys = mode === 'endless' ? [key, weekKey()] : [key]
+  for (const key of keys) {
+    const recent = localRows(key)
+    recent.push({ id: String(Date.now()), name, score, survivalMs })
+    save('runs:' + key, JSON.stringify(recent.sort((a, b) => b.score - a.score).slice(0, 10)))
+    if (key.startsWith('week:')) save(key, String(recent[0].score))
+  }
   const rank = el('rank')
   rank.classList.remove('ranked')
   rank.textContent = 'Checking rank…'
@@ -37,11 +44,12 @@ export async function submit(run: Run) {
       maxCombo: best,
       survivalMs,
     })
-    if (score >= Number(read('posted:' + key))) {
-      save('posted:' + key, String(score))
-      save('id' + key, result.id)
-    }
-    if (!el('board').hidden && boardMode === mode) void load(mode)
+    for (const key of keys)
+      if (score >= Number(read('posted:' + key))) {
+        save('posted:' + key, String(score))
+        save('id' + key, result.id)
+      }
+    if (!el('board').hidden && boardMode === mode) void load(mode, weekly)
     if (token !== submission) return
     rank.classList.add('ranked')
     rank.textContent = 'Global rank #' + result.rank
@@ -87,15 +95,17 @@ function renderRows(rows: Row[], mine: string, local: boolean) {
   }
   list.scrollTop = 0
 }
-export async function load(mode: Mode) {
+export async function load(mode: Mode, week = false) {
+  weekly = week
   boardMode = mode
   const token = ++request,
     daily = mode === 'daily',
-    key = bestKey(mode, today())
+    key = week ? weekKey() : bestKey(mode, today())
   const best = Number(read(key)),
     posted = read('posted:' + key)
   el('today').ariaPressed = String(daily)
-  el('all').ariaPressed = String(!daily)
+  el('week').ariaPressed = String(week)
+  el('all').ariaPressed = String(!daily && !week)
   el('boardPlay').textContent = daily ? 'Play Daily' : 'Play Endless'
   el('boardBest').textContent = best ? best.toLocaleString('en-US') : '—'
   el('boardRank').textContent = '—'
@@ -109,11 +119,11 @@ export async function load(mode: Mode) {
       'leaderboard?mode=' +
         mode +
         '&scope=' +
-        (daily ? 'today' : 'alltime') +
+        (week ? 'week' : daily ? 'today' : 'alltime') +
         (posted ? '&score=' + posted : ''),
     )
     if (token !== request) return
-    status.textContent = 'Global · Top 50 runs'
+    status.textContent = week ? 'Global · Endless since Monday UTC' : 'Global · Top 50 runs'
     if (rank && posted) el('boardRank').textContent = '#' + rank.toLocaleString('en-US')
     renderRows(rows, read('id' + key), false)
   } catch {
@@ -124,4 +134,5 @@ export async function load(mode: Mode) {
 }
 el('today').onclick = () => load('daily')
 el('all').onclick = () => load('endless')
-el('reloadBoard').onclick = () => load(boardMode)
+el('reloadBoard').onclick = () => load(boardMode, weekly)
+el('week').onclick = () => load('endless', true)

@@ -8,6 +8,8 @@ export class Replay {
   private bursts = new Int32Array(180)
   private heights = new Float32Array(180)
   private scores = new Int32Array(180)
+  private powers = new Uint8Array(180)
+  private fever = new Uint16Array(180)
   end = 0
   cursor = 0
   record(run: Run) {
@@ -20,6 +22,8 @@ export class Replay {
     this.bursts[index] = run.burstTick
     this.heights[index] = run.burstY
     this.scores[index] = run.score
+    this.powers[index] = run.power
+    this.fever[index] = run.fever
     this.end = run.ticks
     this.cursor = Math.max(1, this.end - 120)
   }
@@ -27,6 +31,8 @@ export class Replay {
     this.cursor = Math.min(this.end, this.cursor + 0.5)
     run.ticks = Math.ceil(this.cursor)
     const i = run.ticks % 180
+    run.power = this.powers[i]
+    run.fever = this.fever[i]
     run.charge = this.charges[i]
     run.shattered = this.gates[i]
     run.burstTick = this.bursts[i]

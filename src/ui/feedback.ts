@@ -1,3 +1,4 @@
+import { boosts, feverDuration, powerAt } from '../game/boosts'
 import { sprintTicks } from '../game/sprint'
 import { Run, fullCharge } from '../game/run'
 import { tone } from '../audio/synth'
@@ -35,7 +36,25 @@ export function feedback(run: Run, record: number) {
   }
   if (run.sprint && run.ticks % 60 === 0 && run.ticks >= sprintTicks - 180 && !run.finished)
     tone(770, 770, 0.12)
-  if (run.event === 4 && run.sprint) {
+  if (run.event || run.ticks % 6 === 1) {
+    const status = el('boost')
+    const fever = run.fever
+      ? 'FEVER ' + Math.ceil(run.fever / 60) + 's'
+      : 'Fever ' + (run.streak % 10) + ' / 10'
+    status.textContent =
+      fever +
+      (run.power ? ' · ' + boosts[run.power] + ' ' + Math.ceil(run.remaining / 60) + 's' : '')
+    status.classList.toggle('hot', run.fever > 0)
+  }
+  if (run.fever === feverDuration) {
+    announce(run, 'FEVER +25 XP', '#ffaeff')
+    tone(360, 1450, 0.45)
+  } else if (run.event === 1 && powerAt(run.pickup, !!run.sprint)) {
+    announce(run, boosts[run.power].toUpperCase(), '#7dffdf')
+    tone(390, 1120, 0.35)
+  } else if (run.event === 5) {
+    announce(run, 'PHASE THROUGH', '#66ffac')
+  } else if (run.event === 4 && run.sprint) {
     announce(run, 'HIT −' + run.sprint.lost, '#ff849e')
     tone(170, 55, 0.18)
   } else if (run.event === 3) {
