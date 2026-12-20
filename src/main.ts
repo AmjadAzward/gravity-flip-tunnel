@@ -1,3 +1,4 @@
+import { initMissions, reward } from './ui/missions'
 import { feedback } from './ui/feedback'
 import { load, submit } from './ui/leaderboard'
 import { card } from './ui/share'
@@ -30,7 +31,7 @@ function enter(next: State) {
   if (state === 'menu') refresh()
 }
 function action() {
-  if (!el('options').hidden) return
+  if (!el('options').hidden || el('missions').hasAttribute('open')) return
   if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur()
   unlock()
   if (state === 'replay') {
@@ -81,6 +82,7 @@ addEventListener('pointerdown', (e) => {
   action()
 })
 addEventListener('keydown', (e) => {
+  if (el('missions').hasAttribute('open')) return
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.key === 'Tab' || !el('options').hidden)
     return
   if (
@@ -114,6 +116,7 @@ function tick() {
     tone(170, 22, 0.5, 0.2)
     const key = bestKey(mode, run.date)
     if (run.score > Number(read(key))) save(key, String(run.score))
+    reward(run)
     enter('replay')
     if (!reduced() && !clip) document.querySelector('canvas')!.classList.add('impact')
   }
@@ -141,6 +144,7 @@ function frame(t: number) {
 }
 document.querySelector('canvas')!.onanimationend = (e) =>
   (e.target as Element).classList.remove('impact')
+initMissions()
 el('loading').remove()
 enter('menu')
 requestAnimationFrame(frame)

@@ -144,7 +144,7 @@ const halo = new InstancedMesh(
 )
 scene.add(player, walls, gems, halo)
 walls.frustumCulled = gems.frustumCulled = halo.frustumCulled = false
-const cyan = new Color(0x00edff),
+const orbColor = new Color(0x00edff),
   gold = new Color(0xffd943)
 const palettes = [0xffffff, 0xff68e0, 0x69ffcc, 0xffad53].map((c) => new Color(c))
 function glow(y: number, z: number, c: Color, h: number) {
@@ -183,7 +183,7 @@ export function render(run: Run, alpha: number, reduced = false, menu = false, c
     g = 0,
     h = 0
   dummy.rotation.set(0, 0, 0)
-  const aura = run.shield ? mint : cyan
+  const aura = run.shield ? mint : orbColor
   h = glow(yNow, -10, aura, h)
   ring.visible = run.shield
   ring.position.copy(player.position)
@@ -253,3 +253,9 @@ export function render(run: Run, alpha: number, reduced = false, menu = false, c
     .multiplyScalar(0.96 + 0.04 * Math.sin(d * 0.4))
   draw(d)
 }
+
+export function setOrb(color: string) {
+  orbColor.set(color)
+  player.material.color.set(color).lerp(white, 0.56)
+}
+const white = new Color(0xffffff)

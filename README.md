@@ -28,6 +28,10 @@ One tap sends your orb from floor to ceiling. Dodge red gates, collect gold orbs
 - **Charge a shield** with five charges. An orb gives one and a close call gives two. A shield absorbs one hit and resets your combo.
 - **Watch the replay** or tap to skip. Retry immediately, share your score or save a 1200 × 630 PNG.
 
+## Missions and orb colors
+
+Open **Missions** to see three goals that rotate at midnight UTC. Both modes count. Earn 5 XP per completed run, 1 per second survived, 3 per orb and 40 per completed mission. Tap the XP row on the results card to equip an unlocked color. XP and colors stay in this browser and do not affect rankings.
+
 [Clip mode](https://gravity-flip-tunnel.vercel.app/?clip=1) hides the HUD and steadies the camera. [FPS mode](https://gravity-flip-tunnel.vercel.app/?debug=1) shows performance and quality level. Settings include nickname, graphics quality and reduced effects.
 
 ## Local setup

@@ -891,3 +891,188 @@ dd {
     font-size: 11px;
   }
 }
+#openGoals {
+  position: fixed;
+  top: var(--edge);
+  left: max(12px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  padding: 10px 12px;
+  border-radius: 22px;
+}
+#openGoals svg {
+  width: 20px;
+  color: #ffdc74;
+}
+#goalCount,
+#xp,
+#gain {
+  color: #ffdc74;
+}
+#missions {
+  width: min(92vw, 388px);
+  max-height: 90dvh;
+  border: 1px solid #7670ba;
+  border-radius: 24px;
+  background: linear-gradient(155deg, #262052, #0d0a24 67%);
+  color: white;
+  padding: 20px;
+  box-shadow: 0 14px 68px #07041d;
+}
+#missions::backdrop {
+  background: #05021ac9;
+}
+.missionHead,
+#goals > div,
+#reward {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.missionHead h2,
+.missionHead h3 {
+  margin: 0;
+}
+#dismiss {
+  font-size: 24px;
+  border-radius: 50%;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+}
+#missionInfo,
+#next {
+  color: #c5c0df;
+  font: 14px/1.45 Arial;
+  margin: 8px 0 0;
+}
+#goals {
+  margin: 21px 0 24px;
+}
+#goals > div {
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+  margin: 16px 0;
+}
+#goals b {
+  color: var(--aqua);
+  font-size: 13px;
+}
+#goals progress {
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  border: none;
+  background: #423963;
+  border-radius: 6px;
+  overflow: hidden;
+}
+#goals progress::-webkit-progress-bar {
+  background: #423963;
+}
+#goals progress::-webkit-progress-value {
+  background: var(--aqua);
+}
+#goals .complete b {
+  color: #6fffc7;
+}
+#goals .complete progress::-webkit-progress-value {
+  background: #6fffc7;
+}
+#colors {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+#colors button {
+  font-size: 13px;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 12px 2px;
+}
+#colors button::before {
+  content: '';
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, white, var(--skin) 64%);
+  box-shadow: 0 0 15px var(--skin);
+}
+#colors button[aria-pressed='true'] {
+  border-color: var(--skin);
+  background: #28244b;
+}
+#colors span {
+  color: #c8c6e5;
+  font-size: 11px;
+}
+#colors button:disabled {
+  cursor: default;
+  opacity: 0.75;
+  filter: none;
+}
+#next {
+  text-align: center;
+}
+#reward {
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  gap: 8px;
+  background: #282046;
+  border-color: #7f67cf75;
+  font-size: 13px;
+}
+#rewardText {
+  color: #e3dbff;
+}
+#reward span:last-child {
+  color: var(--aqua);
+  font-size: 20px;
+  line-height: 1;
+}
+#rank {
+  margin: 8px auto;
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #openGoals {
+    top: auto;
+    bottom: 10px;
+    left: 12px;
+  }
+  #reward {
+    font-size: 11px;
+    padding: 6px;
+    gap: 3px;
+    margin: 4px 0;
+  }
+  #runStatus #rank {
+    margin: 5px auto;
+  }
+}
+@media (max-height: 640px) {
+  #missions {
+    padding: 14px;
+    max-height: 96dvh;
+  }
+  #goals {
+    margin: 12px 0;
+  }
+  #goals > div {
+    margin: 11px 0;
+    gap: 5px;
+  }
+  #colors button {
+    padding: 7px 2px;
+    gap: 4px;
+  }
+  #colors button::before {
+    width: 18px;
+    height: 18px;
+  }
+}
