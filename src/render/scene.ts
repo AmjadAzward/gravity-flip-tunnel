@@ -1,5 +1,9 @@
+import type { Skin } from '../game/progress'
+import { skins } from '../game/progress'
 import { tier, pixelRatio } from './quality'
 import {
+  Shape,
+  ShapeGeometry,
   WebGLRenderer,
   TorusGeometry,
   Scene,
@@ -124,6 +128,31 @@ const disc = new CircleGeometry(1, 32)
 const particle = new CircleGeometry(1, 16)
 const player = new Mesh(disc, new MeshBasicMaterial({ color: 0xf3ffff }))
 player.scale.setScalar(0.42)
+const marks = new Map<string, ShapeGeometry>()
+for (const { mark } of skins) {
+  if (!mark) continue
+  const shape = new Shape()
+  mark.split(' ').forEach((point, i) => {
+    const [x, y] = point.split(',').map(Number)
+    if (i === 0) shape.moveTo(x / 50 - 1, 1 - y / 50)
+    else shape.lineTo(x / 50 - 1, 1 - y / 50)
+  })
+  shape.closePath()
+  marks.set(mark, new ShapeGeometry(shape))
+}
+const symbol = new Mesh(marks.values().next().value!, new MeshBasicMaterial({ transparent: true }))
+// Keep the emblem legible above the additive trail during straight runs.
+symbol.renderOrder = 3
+const rim = new Mesh(disc, symbol.material)
+rim.scale.setScalar(1.08)
+rim.renderOrder = 1
+rim.position.z = -0.02
+player.material.transparent = true
+player.renderOrder = 2
+player.add(rim)
+symbol.position.z = 0.02
+player.add(symbol)
+
 const ghost = new Mesh(
   new TorusGeometry(0.33, 0.052, 5, 28),
   new MeshBasicMaterial({ color: 0xff93ed, transparent: true, opacity: 0.8, depthWrite: false }),
@@ -295,8 +324,15 @@ export function render(run: Run, alpha: number, reduced = false, menu = false, c
   draw(d)
 }
 
-export function setOrb(color: string) {
+export function setOrb({ color, mark }: Skin) {
+  rim.visible = symbol.visible = Boolean(mark)
+  if (mark) {
+    symbol.geometry = marks.get(mark)!
+    symbol.material.color.set(color)
+  }
+
   orbColor.set(color)
-  player.material.color.set(color).lerp(white, 0.56)
+  if (mark) player.material.color.set('#21153f')
+  else player.material.color.set(color).lerp(white, 0.56)
 }
 const white = new Color(0xffffff)

@@ -35,9 +35,24 @@ One tap sends your orb from floor to ceiling. Dodge red gates, collect gold orbs
 
 Bronze starts at 1,000 points, Silver at 2,500 and Gold at 4,000. Use **Share** after a Sprint to send a link that sets your score as the target. Only the target travels with the link. Your ghost stays on your device. Sprint scores are separate from the two global leaderboards.
 
-## Missions and orb colors
+## Levels, missions and balls
 
-Open **Missions** to see three goals that rotate at midnight UTC. All modes count. Earn 5 XP per completed run, 1 per second survived, 3 per orb and 40 per completed mission. Tap the XP row on the results card to equip an unlocked color. XP and colors stay in this browser and do not affect rankings.
+Open **Missions** to see three goals that rotate at midnight UTC. All modes count. Earn 5 XP per completed run, 1 per second survived, 3 per orb and 40 per completed mission. Tap the XP row on the results card or open **Missions → Balls** to equip a ball. Levels use lifetime XP and never reset with the Daily course. Your XP and collection stay in this browser and do not affect rankings.
+
+| Level | XP | Ball |
+| --- | --- | --- |
+| 2 | 50 | Bolt |
+| 3 | 200 | Nova |
+| 4 | 450 | Prism |
+| 5 | 800 | Heart |
+| 6 | 1,250 | Crown |
+| 8 | 2,450 | Eclipse |
+
+The six original colors are still available at their original XP thresholds. Levels continue after the last unlock.
+
+## Soundtrack
+
+Press Play to start the original 128 BPM synth loop. Higher combos add echoes, extra percussion and a second melody. Adjust **Settings → Music** independently of game sounds, or use the speaker button to mute everything.
 
 [Clip mode](https://gravity-flip-tunnel.vercel.app/?clip=1) hides the HUD and steadies the camera. [FPS mode](https://gravity-flip-tunnel.vercel.app/?debug=1) shows performance and quality level. Settings include nickname, graphics quality and reduced effects.
 

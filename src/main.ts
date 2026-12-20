@@ -10,7 +10,7 @@ import { Run } from './game/run'
 import { render, resize } from './render/scene'
 
 import { el, show, mode, reduced, refresh, bestKey, selectMode, ghostEnabled } from './ui/menu'
-import { music, tone, unlock } from './audio/synth'
+import { music, tone, unlock, stopMusic } from './audio/synth'
 import { read, save } from './utils/storage'
 const replay = new Replay(),
   clip = query.get('clip') === '1'
@@ -45,6 +45,7 @@ addEventListener('pageshow', fitViewport)
 fitViewport()
 function enter(next: State) {
   dirty = true
+  if (next !== 'playing') stopMusic()
   state = next
   show('board', state === 'leaderboard')
   show('card', state === 'gameover')
@@ -158,7 +159,7 @@ function tick() {
   if (state !== 'playing') return
   run.step()
   if (!run.sprint) replay.record(run)
-  music(run.ticks)
+  music(run.ticks, run.combo)
   feedback(run, Number(record))
   if (run.finished && run.sprint) {
     if (run.score >= Number(record)) {

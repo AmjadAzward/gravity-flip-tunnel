@@ -77,11 +77,7 @@
     <div hidden id="replay"><span>● Replay</span> Tap to skip</div>
     <main id="menu" hidden>
       <button id="openGoals">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="11" cy="13" r="9" />
-          <circle cx="11" cy="13" r="5" />
-          <path d="M11 13 22 2m-4 0v4h4" /></svg
-        >Missions <span id="goalCount"></span>
+        <b id="levelBadge"></b><span>Missions</span><span id="goalCount"></span>
       </button>
       <header>
         <h1 aria-label="Gravity Flip Tunnel">GRAVITY <em>FLIP</em></h1>
@@ -284,22 +280,35 @@
           <option>Low</option>
         </select></label
       >
+      <label class="music-control"
+        >Music <input type="range" min="0" max="100" step="5" id="musicVolume" /><span
+          id="volumeLabel"
+        ></span
+      ></label>
       <label>Reduce effects<input type="checkbox" id="reduce" /></label>
       <button id="close" class="primary">Done</button>
     </section>
     <dialog id="missions" aria-labelledby="missionTitle">
       <div class="missionHead">
-        <h2 id="missionTitle">Daily missions</h2>
-        <button id="dismiss" aria-label="Close missions">×</button>
-      </div>
-      <p id="missionInfo"></p>
-      <div id="goals"></div>
-      <div class="missionHead">
-        <h3>Orb colors</h3>
+        <h2 id="missionTitle"></h2>
         <b id="xp"></b>
+        <button id="dismiss" aria-label="Close player progress">×</button>
       </div>
-      <div id="colors"></div>
-      <p id="next"></p>
+      <progress id="levelBar" aria-label="Player level progress"></progress>
+      <div id="toLevel"></div>
+      <div class="tabs" role="group" aria-label="Player progress">
+        <button id="showGoals">Daily missions</button>
+        <button id="showBalls">Balls <span id="owned"></span></button>
+      </div>
+      <div id="missionList">
+        <p id="missionInfo"></p>
+        <div id="goals"></div>
+        <p class="xpGuide">Each run earns 5 XP, plus 1 XP per second and 3 XP per orb.</p>
+      </div>
+      <div id="collection" hidden>
+        <div id="colors"></div>
+        <p id="next"></p>
+      </div>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>

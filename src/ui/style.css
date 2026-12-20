@@ -816,10 +816,7 @@ dd {
   padding: 10px 12px;
   border-radius: 22px;
 }
-#openGoals svg {
-  width: 20px;
-  color: #ffdc74;
-}
+
 #goalCount,
 #xp,
 #gain {
@@ -1315,38 +1312,6 @@ nav button {
     width: min(90vw, 650px);
     padding: 14px 18px;
   }
-  #missions[open] {
-    display: grid;
-    column-gap: 20px;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-  }
-  #missions .missionHead:first-child {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  #missionInfo {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  #goals {
-    grid-column: 1;
-    grid-row: 3/5;
-    margin: 0;
-  }
-  #missions .missionHead:nth-of-type(3) {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  #colors {
-    grid-column: 2;
-    grid-row: 2/4;
-    margin: 0;
-  }
-  #next {
-    grid-column: 2;
-    grid-row: 4;
-  }
   #missions h2 {
     font-size: 19px;
   }
@@ -1756,4 +1721,162 @@ body:has(#card:not([hidden])) nav {
 }
 #card[data-medal='Silver'] .crest {
   color: #deeaff;
+}
+.music-control {
+  gap: 8px;
+}
+#musicVolume {
+  padding: 0;
+  accent-color: var(--aqua);
+  height: 32px;
+}
+#volumeLabel {
+  color: var(--aqua);
+  min-width: 42px;
+  text-align: right;
+  font-size: 14px;
+}
+#levelBadge {
+  background: #514493;
+  color: #fff;
+  border-radius: 14px;
+  font: italic 900 12px Arial;
+  padding: 5px 8px;
+}
+#openGoals {
+  padding: 6px 10px 6px 6px;
+}
+#levelBar {
+  appearance: none;
+  border: none;
+  margin: 10px 0 0;
+  width: 100%;
+  height: 8px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #443d69;
+}
+#levelBar::-webkit-progress-bar {
+  background: #443d69;
+}
+#levelBar::-webkit-progress-value {
+  background: linear-gradient(90deg, #aa79ff, #42fff4);
+}
+#toLevel,
+.xpGuide {
+  font-size: 13px;
+  color: #c4c1e5;
+  margin: 6px 0 16px;
+  line-height: 1.4;
+}
+#xp {
+  margin-left: auto;
+  margin-right: 12px;
+  font-size: 14px;
+}
+#colors button:has(svg)::before {
+  display: none;
+}
+#colors button svg {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #21153f;
+  box-shadow: 0 0 10px var(--skin);
+  fill: var(--skin);
+  stroke: none;
+}
+#colors button {
+  align-content: center;
+  padding: 8px 2px;
+}
+#colors button:not(:has(svg))::before {
+  width: 26px;
+  height: 26px;
+}
+#owned {
+  color: var(--aqua);
+}
+#reward.promoted {
+  border-color: #ffe58c;
+  background: linear-gradient(115deg, #512850, #3e3277);
+}
+#missions .tabs button {
+  font-size: 14px;
+}
+@media (max-height: 640px) and (orientation: portrait) {
+  #colors button {
+    padding: 6px 1px;
+    gap: 3px;
+  }
+  #colors {
+    gap: 6px;
+  }
+  #missions .tabs button {
+    padding: 6px 1px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #missions[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: 16px;
+    align-content: center;
+  }
+  #missions .missionHead,
+  #missions #levelBar,
+  #missions #toLevel,
+  #missions .tabs {
+    grid-column: 1;
+  }
+  #missions .tabs {
+    flex-direction: column;
+  }
+  #missionList,
+  #collection {
+    grid-area: 1/2/5/3;
+    align-self: center;
+  }
+  #colors {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-top: 0;
+  }
+  #colors button {
+    padding: 5px 0;
+    gap: 4px;
+    font-size: 12px;
+  }
+  #colors button span {
+    font-size: 10px;
+  }
+  #missions #xp {
+    font-size: 12px;
+    margin-right: 2px;
+  }
+  #missions #missionTitle {
+    font-size: 16px;
+  }
+  #missions .missionHead {
+    gap: 4px;
+  }
+  #missions {
+    padding: 12px;
+  }
+  .xpGuide {
+    margin-bottom: 0;
+  }
+}
+#reward {
+  position: relative;
+  overflow: hidden;
+}
+#reward::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: var(--earned, 0%);
+  background: linear-gradient(90deg, #a27cff, #66ffff);
 }

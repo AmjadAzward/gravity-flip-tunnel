@@ -3,7 +3,7 @@ import './style.css'
 import { read, save } from '../utils/storage'
 import { numberOfDay, today, type Mode } from '../game/rng'
 import { quality, query } from '../render/quality'
-import { mute, muted } from '../audio/synth'
+import { mute, muted, volume, musicVolume } from '../audio/synth'
 export const el = (id: string) => document.getElementById(id)!
 export const show = (id: string, visible: boolean) => (el(id).hidden = !visible)
 export const bestKey = (mode: Mode, date: string) => (mode === 'daily' ? date : mode)
@@ -80,3 +80,14 @@ setInterval(() => {
   if (!el('menu').hidden) refresh()
 }, 1000)
 refresh()
+
+const slider = el('musicVolume') as HTMLInputElement
+slider.value = String(musicVolume)
+function showVolume() {
+  el('volumeLabel').textContent = slider.value === '0' ? 'Off' : slider.value + '%'
+}
+slider.oninput = () => {
+  volume(Number(slider.value))
+  showVolume()
+}
+showVolume()

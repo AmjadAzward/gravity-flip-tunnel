@@ -1,21 +1,34 @@
-import { bonus, finish, missions, profile, skins } from '../game/progress'
+import { levelUp } from '../audio/synth'
+import { bonus, finish, missions, profile, skins, playerLevel, threshold } from '../game/progress'
 import { today } from '../game/rng'
 import type { Run } from '../game/run'
 import { read, save } from '../utils/storage'
-import { el } from './menu'
+import { el, show } from './menu'
 import { setOrb } from '../render/scene'
 
+const ordered = [...skins].sort((a, b) => a.xp - b.xp)
 const dialog = el('missions') as HTMLDialogElement
 let player = profile(read('progress'), today())
 function persist() {
   save('progress', JSON.stringify(player))
 }
 function nextReward() {
-  const next = skins.find((s) => s.xp > player.xp)
-  return next ? next.xp - player.xp + ' XP to ' + next.name : 'All colors unlocked'
+  const next = ordered.find((s) => s.xp > player.xp)
+  return next ? next.xp - player.xp + ' XP to ' + next.name : 'All balls unlocked'
 }
 function update() {
-  setOrb(skins[player.skin].color)
+  setOrb(skins[player.skin])
+  const level = playerLevel(player.xp)
+  const base = threshold(level),
+    next = threshold(level + 1)
+  el('levelBadge').textContent = 'LV ' + level
+  el('missionTitle').textContent = 'Level ' + level
+  el('owned').textContent = skins.filter((s) => s.xp <= player.xp).length + '/' + skins.length
+  const bar = el('levelBar') as HTMLProgressElement
+  bar.max = next - base
+  bar.value = player.xp - base
+  el('toLevel').textContent =
+    (next - player.xp).toLocaleString('en-US') + ' XP to level ' + (level + 1)
   const list = el('goals')
   list.replaceChildren()
   let done = 0
@@ -44,21 +57,37 @@ function update() {
   el('xp').textContent = player.xp.toLocaleString('en-US') + ' XP'
   el('next').textContent = nextReward()
   el('colors').replaceChildren()
-  skins.forEach((skin, i) => {
+  ordered.forEach((skin, index) => {
+    const i = skins.indexOf(skin)
     const button = document.createElement('button')
     button.style.setProperty('--skin', skin.color)
     button.textContent = skin.name
+    if (skin.mark) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      svg.setAttribute('viewBox', '0 0 100 100')
+      svg.setAttribute('aria-hidden', 'true')
+      const polygon = document.createElementNS(svg.namespaceURI!, 'polygon')
+      polygon.setAttribute('points', skin.mark)
+      svg.append(polygon)
+      button.prepend(svg)
+    }
     button.disabled = player.xp < skin.xp
     button.ariaPressed = String(i === player.skin)
     const cost = document.createElement('span')
-    cost.textContent = button.disabled ? skin.xp + ' XP' : player.skin === i ? 'Equipped' : 'Equip'
+    cost.textContent = button.disabled
+      ? skin.mark
+        ? 'Level ' + playerLevel(skin.xp)
+        : skin.xp + ' XP'
+      : player.skin === i
+        ? 'Equipped'
+        : 'Equip'
     button.append(cost)
     button.onclick = () => {
       player.skin = i
       persist()
       update()
-      el('colors').children[i].scrollIntoView({ block: 'nearest' })
-      ;(el('colors').children[i] as HTMLButtonElement).focus()
+      el('colors').children[index].scrollIntoView({ block: 'nearest' })
+      ;(el('colors').children[index] as HTMLButtonElement).focus()
     }
     el('colors').append(button)
   })
@@ -71,23 +100,41 @@ function refreshDay() {
 }
 export function reward(run: Run) {
   refreshDay()
-  const { gained, unlocked, completed } = finish(player, run)
+  const { gained, unlocked, completed, promoted } = finish(player, run)
   persist()
   update()
   el('gain').textContent = '+' + gained + ' XP'
-  el('rewardText').textContent = unlocked.length
-    ? unlocked.map((s) => s.name).join(' + ') + ' unlocked'
+  const level = playerLevel(player.xp)
+  const ratio = (player.xp - threshold(level)) / (threshold(level + 1) - threshold(level))
+  el('reward').style.setProperty('--earned', ratio * 100 + '%')
+  if (promoted) levelUp()
+  const message = unlocked.length
+    ? unlocked.length === 1
+      ? unlocked[0].name + ' unlocked'
+      : unlocked.length + ' new balls'
     : completed
       ? completed + ' mission' + (completed === 1 ? '' : 's') + ' complete'
       : nextReward()
+  el('rewardText').textContent = (promoted ? 'Level ' + level + ' · ' : '') + message
+  el('reward').classList.toggle('promoted', promoted)
+}
+function tab(balls: boolean) {
+  show('collection', balls)
+  show('missionList', !balls)
+  el('showBalls').ariaPressed = String(balls)
+  el('showGoals').ariaPressed = String(!balls)
+  dialog.scrollTop = 0
 }
 export function initMissions() {
   update()
   el('missionInfo').textContent =
     'All modes count. Each goal earns ' + bonus + ' XP. Resets at midnight UTC.'
+  el('showBalls').onclick = () => tab(true)
+  el('showGoals').onclick = () => tab(false)
   for (const id of ['openGoals', 'reward'])
     el(id).onclick = () => {
       refreshDay()
+      tab(id === 'reward')
       dialog.showModal()
     }
   el('dismiss').onclick = () => dialog.close()
