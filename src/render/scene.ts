@@ -124,6 +124,11 @@ const disc = new CircleGeometry(1, 32)
 const particle = new CircleGeometry(1, 16)
 const player = new Mesh(disc, new MeshBasicMaterial({ color: 0xf3ffff }))
 player.scale.setScalar(0.42)
+const ghost = new Mesh(
+  new TorusGeometry(0.33, 0.052, 5, 28),
+  new MeshBasicMaterial({ color: 0xff93ed, transparent: true, opacity: 0.8, depthWrite: false }),
+)
+scene.add(ghost)
 const hazard = material.clone()
 hazard.onBeforeCompile = (shader) => {
   shader.vertexShader =
@@ -208,6 +213,11 @@ export function render(run: Run, alpha: number, reduced = false, menu = false, c
     framed = false
   } else camera.updateProjectionMatrix()
   player.position.set(0, yNow, -10)
+  ghost.visible = !!run.sprint?.ghost && !run.finished
+  if (ghost.visible && run.sprint) {
+    const prev = run.sprint.height(Math.max(0, run.ticks - 1))
+    ghost.position.set(-0.94, prev + (run.sprint.height(run.ticks) - prev) * alpha, -10)
+  }
   camera.position.y = yNow * (compactMenu ? 0.81 : menu ? 0.67 : 0.24)
   let w = 0,
     g = 0,

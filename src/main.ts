@@ -1,3 +1,4 @@
+import { course } from './game/sprint'
 import { initMissions, reward } from './ui/missions'
 import { feedback } from './ui/feedback'
 import { load, submit, boardMode } from './ui/leaderboard'
@@ -8,7 +9,7 @@ import { query, resetSample, sample } from './render/quality'
 import { Run } from './game/run'
 import { render, resize } from './render/scene'
 
-import { el, show, mode, reduced, refresh, bestKey, selectMode } from './ui/menu'
+import { el, show, mode, reduced, refresh, bestKey, selectMode, ghostEnabled } from './ui/menu'
 import { music, tone, unlock } from './audio/synth'
 import { read, save } from './utils/storage'
 const replay = new Replay(),
@@ -67,7 +68,7 @@ function action() {
     return
   }
   if (state === 'menu' || state === 'gameover') {
-    run = new Run(mode)
+    run = new Run(mode, mode === 'sprint' && ghostEnabled ? read(course) : '')
     record = read(bestKey(mode, run.date), '0')
     enter('playing')
   } else if (state === 'paused') enter('playing')
@@ -100,7 +101,7 @@ el('close').onclick = () => {
 }
 el('leaders').onclick = () => {
   enter('leaderboard')
-  void load(mode)
+  void load(mode === 'sprint' ? 'endless' : mode)
 }
 el('boardPlay').onclick = () => {
   selectMode(boardMode)
@@ -156,10 +157,19 @@ function tick() {
   }
   if (state !== 'playing') return
   run.step()
-  replay.record(run)
+  if (!run.sprint) replay.record(run)
   music(run.ticks)
   feedback(run, Number(record))
-  if (run.dead) {
+  if (run.finished && run.sprint) {
+    if (run.score >= Number(record)) {
+      save('sprint', String(run.score))
+      save(course, run.sprint.encode())
+    }
+    reward(run)
+    tone(440, 1760, 0.65)
+    card(run, Number(record))
+    enter('gameover')
+  } else if (run.dead) {
     tone(170, 22, 0.5, 0.2)
     const key = bestKey(mode, run.date)
     if (run.score > Number(read(key))) save(key, String(run.score))

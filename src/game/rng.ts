@@ -1,4 +1,5 @@
-export type Mode = 'daily' | 'endless'
+export type RankedMode = 'daily' | 'endless'
+export type Mode = RankedMode | 'sprint'
 export const launch = '2026-12-20'
 export const today = () => new Date().toISOString().slice(0, 10)
 export const numberOfDay = (date: string) => 1 + (Date.parse(date) - Date.parse(launch)) / 86400000

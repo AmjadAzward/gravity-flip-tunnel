@@ -1,6 +1,7 @@
+import { sprintTicks } from '../game/sprint'
 import { Run, fullCharge } from '../game/run'
 import { tone } from '../audio/synth'
-import { el, reduced } from './menu'
+import { el, reduced, show, challenge } from './menu'
 
 const digits = new Intl.NumberFormat('en-US')
 let expires = 0,
@@ -22,6 +23,8 @@ export function feedback(run: Run, record: number) {
     celebrated = false
     expires = 0
     el('moment').textContent = ''
+    show('clockBar', !!run.sprint)
+    if (run.sprint) announce(run, run.sprint.ghost ? 'RACE YOUR GHOST' : '30s SPRINT', '#fdb0ff')
   }
   if (run.ticks === expires) el('moment').textContent = ''
   if (run.event || run.ticks === 1) {
@@ -30,7 +33,12 @@ export function feedback(run: Run, record: number) {
       ? 'SHIELD READY'
       : 'SHIELD  ' + run.charge + ' / ' + fullCharge
   }
-  if (run.event === 3) {
+  if (run.sprint && run.ticks % 60 === 0 && run.ticks >= sprintTicks - 180 && !run.finished)
+    tone(770, 770, 0.12)
+  if (run.event === 4 && run.sprint) {
+    announce(run, 'HIT −' + run.sprint.lost, '#ff849e')
+    tone(170, 55, 0.18)
+  } else if (run.event === 3) {
     announce(run, 'SHIELD SAVE', '#6fffc7')
     tone(850, 75, 0.4, 0.14)
   } else if (run.event) {
@@ -47,7 +55,7 @@ export function feedback(run: Run, record: number) {
     }
   }
   if (run.event || run.ticks === 1) el('meter').dataset.ready = String(run.shield)
-  if (record > 0 && !celebrated && run.score > record && run.ticks >= expires) {
+  if (!run.sprint && record > 0 && !celebrated && run.score > record && run.ticks >= expires) {
     celebrated = true
     announce(run, 'NEW BEST', '#ffe06b')
     tone(660, 1320, 0.36)
@@ -57,6 +65,21 @@ export function feedback(run: Run, record: number) {
     el('points').classList.toggle('long', run.score >= 1000000)
     el('combo').textContent = '×' + run.combo
     el('combo').classList.toggle('maxed', run.combo === 5)
+    if (run.sprint) {
+      const left = sprintTicks - run.ticks
+      const goal = challenge ?? record
+      el('stats').textContent =
+        Math.ceil(left / 60) +
+        's left · ' +
+        (goal
+          ? run.score > goal
+            ? 'Ahead by ' + digits.format(run.score - goal)
+            : digits.format(goal - run.score + 1) + ' to win'
+          : 'Gold 4,000')
+      el('remaining').style.transform = 'scaleX(' + left / sprintTicks + ')'
+      el('clockBar').classList.toggle('urgent', left <= 300)
+      return
+    }
     el('stats').textContent =
       Math.floor(run.ticks / 60) +
       's  ·  ' +

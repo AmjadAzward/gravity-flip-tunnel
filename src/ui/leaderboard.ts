@@ -2,7 +2,7 @@ import { api } from '../net/api'
 import { el, nickname, bestKey, show } from './menu'
 import { save, read } from '../utils/storage'
 import type { Run } from '../game/run'
-import { today, type Mode } from '../game/rng'
+import { today, type RankedMode as Mode } from '../game/rng'
 type Row = { id: string; name: string; score: number; survivalMs: number }
 export let boardMode: Mode = 'daily'
 let submission = 0,
@@ -16,6 +16,7 @@ function localRows(key: string): Row[] {
   }
 }
 export async function submit(run: Run) {
+  if (run.sprint) return
   const token = ++submission
   const { date, score, mode, best, ticks } = run
   const key = bestKey(mode, date)

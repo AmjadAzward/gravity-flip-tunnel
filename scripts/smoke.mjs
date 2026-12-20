@@ -79,6 +79,36 @@ try {
   await page.waitForSelector('#play')
   await page.click('#openGoals')
   if ((await page.innerText('#xp')) !== earned) throw Error('XP lost on reload')
+  // Run a whole Sprint using controlled 100 ms frames and capture the platform share payload.
+  const sprint = await browser.newPage({
+    viewport: { width: 320, height: 568 },
+    hasTouch: true,
+    isMobile: true,
+  })
+  sprint.on('pageerror', (e) => errors.push(e.message))
+  await sprint.addInitScript(() => {
+    const request = window.requestAnimationFrame.bind(window)
+    let simulated = 0
+    window.requestAnimationFrame = (callback) => request(() => callback((simulated += 100)))
+    Object.defineProperty(navigator, 'share', {
+      value: async (data) => {
+        window.shared = data.text
+      },
+    })
+  })
+  await sprint.goto(server.resolvedUrls.local[0] + '?sprint=500')
+  await sprint.waitForSelector('#sprint[aria-pressed=true]')
+  await sprint.tap('#play')
+  await sprint.waitForSelector('#retry', { timeout: 45000 })
+  await sprint.tap('#share')
+  const target = await sprint.evaluate(() =>
+    new URL(window.shared.split(' ').pop()).searchParams.get('sprint'),
+  )
+  if (target !== (await sprint.evaluate(() => localStorage.getItem('gft:sprint'))))
+    throw Error('Wrong Sprint score in link')
+  await sprint.tap('#retry')
+  await sprint.getByText('RACE YOUR GHOST').waitFor({ timeout: 3000 })
+  await sprint.close()
   if (errors.length) throw Error(errors.join('\n'))
   console.log('Browser OK')
 } finally {

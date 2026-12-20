@@ -20,6 +20,7 @@ One tap sends your orb from floor to ceiling. Dodge red gates, collect gold orbs
 | --- | --- | --- |
 | **Daily** | Everyone gets the same tunnel until midnight UTC. | Resets each day |
 | **Endless** | Each retry shuffles the gates. | Persists across runs |
+| **Sprint** | Race a fixed 30-second course against your best run. | Local ghost and score |
 
 ## How to play
 
@@ -28,9 +29,15 @@ One tap sends your orb from floor to ceiling. Dodge red gates, collect gold orbs
 - **Charge a shield** with five charges. An orb gives one and a close call gives two. A shield absorbs one hit and resets your combo.
 - **Watch the replay** or tap to skip. Retry immediately, share your score or save a 1200 × 630 PNG.
 
+## Sprint challenges
+
+[Try a 1,000-point challenge](https://gravity-flip-tunnel.vercel.app/?sprint=999). Every Sprint lasts 30 seconds. An unshielded hit breaks the gate, resets your combo and costs up to 100 points. The pink ring follows your best recorded run. Toggle it with **Ghost** before you play.
+
+Bronze starts at 1,000 points, Silver at 2,500 and Gold at 4,000. Use **Share** after a Sprint to send a link that sets your score as the target. Only the target travels with the link. Your ghost stays on your device. Sprint scores are separate from the two global leaderboards.
+
 ## Missions and orb colors
 
-Open **Missions** to see three goals that rotate at midnight UTC. Both modes count. Earn 5 XP per completed run, 1 per second survived, 3 per orb and 40 per completed mission. Tap the XP row on the results card to equip an unlocked color. XP and colors stay in this browser and do not affect rankings.
+Open **Missions** to see three goals that rotate at midnight UTC. All modes count. Earn 5 XP per completed run, 1 per second survived, 3 per orb and 40 per completed mission. Tap the XP row on the results card to equip an unlocked color. XP and colors stay in this browser and do not affect rankings.
 
 [Clip mode](https://gravity-flip-tunnel.vercel.app/?clip=1) hides the HUD and steadies the camera. [FPS mode](https://gravity-flip-tunnel.vercel.app/?debug=1) shows performance and quality level. Settings include nickname, graphics quality and reduced effects.
 

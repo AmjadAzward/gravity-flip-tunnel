@@ -1,3 +1,4 @@
+import { Sprint, course, sprintTicks, penalty } from './sprint'
 import { random, today, type Mode } from './rng'
 import { chunks } from './chunks'
 export const gap = 21,
@@ -32,8 +33,16 @@ export class Run {
   pickup = -1
   readonly date = today()
   private order = new Uint8Array(chunks.length * 64)
-  constructor(readonly mode: Mode = 'endless') {
-    const rng = random(mode === 'daily' ? this.date : String(Math.random()))
+  readonly sprint?: Sprint
+  get finished() {
+    return !!this.sprint && this.ticks >= sprintTicks
+  }
+  constructor(
+    readonly mode: Mode = 'endless',
+    ghost = '',
+  ) {
+    if (mode === 'sprint') this.sprint = new Sprint(ghost)
+    const rng = random(mode === 'daily' ? this.date : this.sprint ? course : String(Math.random()))
     for (let i = 0; i < this.order.length; i++) {
       const j = i - Math.floor(rng() * ((i % chunks.length) + 1))
       this.order[i] = this.order[j]
@@ -47,6 +56,7 @@ export class Run {
     this.target *= -1
   }
   step() {
+    if (this.finished) return
     this.ticks++
     this.speed = Math.min(cap, 18 + this.ticks / 180)
     this.distance += this.speed / 60
@@ -65,7 +75,16 @@ export class Run {
       // A broken shield removes the gate for every remaining collision tick.
       if (this.shattered === i) return this.finishTick()
       if (Math.abs(dz) < 1.15 && this.y * side > 2.55) {
-        if (!this.shield) this.dead = true
+        if (!this.shield && this.sprint) {
+          this.sprint.lost = Math.min(this.score, penalty)
+          this.points -= this.sprint.lost
+          this.sprint.hits++
+          this.combo = 1
+          this.shattered = i
+          this.burstTick = this.ticks
+          this.burstY = this.y
+          this.event = 4
+        } else if (!this.shield) this.dead = true
         else {
           this.shattered = i
           this.saves++
@@ -97,6 +116,7 @@ export class Run {
     this.finishTick()
   }
   private finishTick() {
+    this.sprint?.record(this.ticks, this.y)
     this.score = Math.floor(this.points)
   }
   collected(i: number) {

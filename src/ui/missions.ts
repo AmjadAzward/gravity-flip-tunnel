@@ -84,7 +84,7 @@ export function reward(run: Run) {
 export function initMissions() {
   update()
   el('missionInfo').textContent =
-    'Both modes count. Each goal earns ' + bonus + ' XP. Resets at midnight UTC.'
+    'All modes count. Each goal earns ' + bonus + ' XP. Resets at midnight UTC.'
   for (const id of ['openGoals', 'reward'])
     el(id).onclick = () => {
       refreshDay()
