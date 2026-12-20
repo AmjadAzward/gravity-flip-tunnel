@@ -84,8 +84,21 @@
         >Missions <span id="goalCount"></span>
       </button>
       <header>
-        <h1>GRAVITY <em>FLIP</em></h1>
-        <strong>TUNNEL</strong>
+        <h1 aria-label="Gravity Flip Tunnel">GRAVITY <em>FLIP</em></h1>
+        <svg class="tunnel-title" viewBox="0 0 300 24" aria-hidden="true">
+          <title>TUNNEL</title>
+          <path d="M2 11H67V13H2ZM233 11H298V13H233Z" />
+          <g>
+            <path d="M80 4H95V8H90V20H85V8H80Z" />
+            <path
+              d="M105 4H110V14Q110 16.5 112.5 16.5T115 14V4H120V14Q120 20.5 112.5 20.5T105 14Z"
+            />
+            <path d="M130 20V4H135L140.5 13V4H145V20H140L134.5 11V20Z" />
+            <path d="M155 20V4H160L165.5 13V4H170V20H165L159.5 11V20Z" />
+            <path d="M180 4H194V8H185V10H193V14H185V16H194V20H180Z" />
+            <path d="M205 4H210V16H220V20H205Z" />
+          </g>
+        </svg>
       </header>
       <section class="launch" aria-label="Start a run">
         <div class="tabs" role="group" aria-label="Game mode">

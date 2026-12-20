@@ -52,6 +52,23 @@ try {
       const bounds = await page.evaluate((selector) => {
         const panel = document.querySelector(selector)
         const rect = panel.getBoundingClientRect()
+        if (selector === '.launch') {
+          const letters = document.querySelectorAll('.tunnel-title g path')
+          const title = document.querySelector('.tunnel-title').getBoundingClientRect()
+          if (letters.length !== 6) throw Error('Incomplete TUNNEL title')
+          for (const letter of letters) {
+            const box = letter.getBoundingClientRect()
+            if (
+              box.width < 5 ||
+              box.height < 6 ||
+              box.left < Math.max(0, title.left) ||
+              box.right > Math.min(innerWidth, title.right) ||
+              box.top < 0 ||
+              box.bottom > rect.bottom
+            )
+              throw Error('Clipped title at ' + innerWidth + '×' + innerHeight)
+          }
+        }
         return {
           width: innerWidth,
           canvas: document.querySelector('canvas').clientWidth,
