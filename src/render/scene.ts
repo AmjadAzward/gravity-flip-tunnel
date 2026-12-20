@@ -32,15 +32,22 @@ export const scene = new Scene(),
   camera = new PerspectiveCamera(76, 1, 0.1, 125)
 scene.background = new Color(0x060519)
 const fog = (scene.fog = new Fog(0x060519, 9, 93))
+let viewHeight = 0,
+  viewWidth = 0,
+  framed = false
 export function resize() {
-  const ratio = pixelRatio(innerWidth, innerHeight, devicePixelRatio)
+  // CSS owns the viewport. Never let the previous drawing buffer set the layout width after rotation.
+  const width = canvas.clientWidth,
+    height = canvas.clientHeight
+  if (!width || !height) return
+  viewHeight = height
+  viewWidth = width
+  framed = false
+  const ratio = pixelRatio(width, height, devicePixelRatio)
   if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio)
-  if (
-    canvas.width !== Math.floor(innerWidth * ratio) ||
-    canvas.height !== Math.floor(innerHeight * ratio)
-  )
-    renderer.setSize(innerWidth, innerHeight)
-  camera.aspect = innerWidth / innerHeight
+  if (canvas.width !== Math.floor(width * ratio) || canvas.height !== Math.floor(height * ratio))
+    renderer.setSize(width, height, false)
+  camera.aspect = width / height
   camera.updateProjectionMatrix()
 }
 resize()
@@ -182,10 +189,26 @@ export function render(run: Run, alpha: number, reduced = false, menu = false, c
   camera.fov = 76 + (run.speed - 18) * 0.55
   camera.rotation.z =
     reduced || clip ? 0 : menu ? 0.25 * Math.sin(d * 0.015) : 0.035 * Math.sin(d * 0.045)
-  camera.updateProjectionMatrix()
+  const compactMenu = menu && camera.aspect <= 1 && viewHeight < 690
+  const wideMenu = menu && camera.aspect > 1 && viewHeight <= 650
+  // Shift the view within the frame without moving the camera through the tunnel wall.
+  if ((compactMenu || wideMenu) && !framed) {
+    const up = compactMenu ? Math.min(0.14, Math.max(0.04, (620 - viewHeight) / 1000)) : 0
+    camera.setViewOffset(
+      viewWidth,
+      viewHeight,
+      wideMenu ? viewWidth * 0.055 : 0,
+      viewHeight * up,
+      viewWidth,
+      viewHeight,
+    )
+    framed = true
+  } else if (!compactMenu && !wideMenu && camera.view?.enabled) {
+    camera.clearViewOffset()
+    framed = false
+  } else camera.updateProjectionMatrix()
   player.position.set(0, yNow, -10)
-  const compactMenu = menu && camera.aspect < 1 && canvas.height / renderer.getPixelRatio() < 680
-  camera.position.y = yNow * (compactMenu ? 0.81 : menu ? 0.67 : 0.24) - (compactMenu ? 0.6 : 0)
+  camera.position.y = yNow * (compactMenu ? 0.81 : menu ? 0.67 : 0.24)
   let w = 0,
     g = 0,
     h = 0

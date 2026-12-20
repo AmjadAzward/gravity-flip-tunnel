@@ -53,6 +53,7 @@ Open the address Vite prints. Local scores, preferences and gameplay work withou
 | `npm run preview` | Serve the static production build |
 | `npx playwright install chromium --only-shell` | Install the browser for smoke tests |
 | `npm run smoke` | Test the built game, retry, score image and offline reload with mocked rankings |
+| `npm run mobile` | Test touch controls, viewport sizing and rotation across ten phone and tablet sizes |
 
 ## Leaderboard
 

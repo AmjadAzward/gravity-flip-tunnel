@@ -8,7 +8,8 @@
     "test": "vitest run",
     "preview": "vite preview",
     "smoke": "node scripts/smoke.mjs",
-    "assets": "node scripts/assets.mjs"
+    "assets": "node scripts/assets.mjs",
+    "mobile": "node scripts/mobile.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

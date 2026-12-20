@@ -6,7 +6,7 @@ import { Replay, pilot } from './game/replay'
 import { query, resetSample, sample } from './render/quality'
 
 import { Run } from './game/run'
-import { render } from './render/scene'
+import { render, resize } from './render/scene'
 
 import { el, show, mode, reduced, refresh, bestKey, selectMode } from './ui/menu'
 import { music, tone, unlock } from './audio/synth'
@@ -23,6 +23,21 @@ let dirty = true
 addEventListener('resize', () => {
   dirty = true
 })
+const surface = document.querySelector('canvas')!
+new ResizeObserver(() => {
+  resize()
+  dirty = true
+}).observe(surface)
+const viewport = window.visualViewport
+function fitKeyboard() {
+  if (!viewport) return
+  const options = el('options')
+  options.style.setProperty('--visible-height', viewport.height + 'px')
+  options.style.setProperty('--visible-top', viewport.offsetTop + 'px')
+}
+viewport?.addEventListener('resize', fitKeyboard)
+viewport?.addEventListener('scroll', fitKeyboard)
+fitKeyboard()
 function enter(next: State) {
   dirty = true
   state = next
@@ -92,11 +107,17 @@ el('home').onclick = () => {
 }
 el('play').onclick = el('paused').onclick = action
 addEventListener('pointerdown', (e) => {
+  if (!e.isPrimary || e.button !== 0) return
   if ((e.target as Element).closest('button,section,nav') || !el('options').hidden) return
   action()
 })
 addEventListener('keydown', (e) => {
   if (el('missions').hasAttribute('open')) return
+  if (e.target === el('nickname') && e.key === 'Enter') {
+    e.preventDefault()
+    el('nickname').blur()
+    return
+  }
   if (state === 'leaderboard' && e.key === 'Escape' && el('options').hidden) {
     enter('menu')
     return

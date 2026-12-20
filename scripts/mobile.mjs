@@ -1,0 +1,99 @@
+import { chromium } from 'playwright'
+import { preview } from 'vite'
+import assert from 'node:assert/strict'
+
+const server = await preview({ preview: { host: '127.0.0.1', port: 4312 } })
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME,
+  args: ['--enable-unsafe-swiftshader'],
+})
+try {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  })
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.route('**/api/**', (route) =>
+    route.fulfill({
+      json: {
+        rows: Array.from({ length: 50 }, (_, i) => ({
+          id: String(i),
+          name: 'Long player name',
+          score: 10000 - i,
+          survivalMs: 123000,
+        })),
+        rank: 1,
+        id: '0',
+      },
+    }),
+  )
+  await page.goto(server.resolvedUrls.local[0])
+  await page.tap('#daily')
+  const sizes = [
+    [320, 480],
+    [320, 568],
+    [568, 320],
+    [667, 375],
+    [844, 390],
+    [390, 844],
+    [740, 510],
+    [768, 1024],
+    [1024, 768],
+    [430, 932],
+  ]
+  async function check(selector) {
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height })
+      await page.evaluate(
+        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+      )
+      const bounds = await page.evaluate((selector) => {
+        const panel = document.querySelector(selector)
+        const rect = panel.getBoundingClientRect()
+        return {
+          width: innerWidth,
+          canvas: document.querySelector('canvas').clientWidth,
+          canvasHeight: document.querySelector('canvas').clientHeight,
+          inside:
+            rect.left >= -1 &&
+            rect.right <= innerWidth + 1 &&
+            rect.top >= -1 &&
+            rect.bottom <= innerHeight + 1,
+          overflow: panel.scrollWidth - panel.clientWidth,
+        }
+      }, selector)
+      assert.deepEqual(
+        bounds,
+        { width, canvas: width, canvasHeight: height, inside: true, overflow: 0 },
+        selector + ' ' + width + 'x' + height,
+      )
+    }
+  }
+  await check('.launch')
+  await page.tap('#openGoals')
+  await check('#missions')
+  await page.tap('#dismiss')
+  await page.tap('#settings')
+  await check('#options')
+  await page.fill('#nickname', 'Mobile check')
+  await page.keyboard.press('Enter')
+  await page.tap('#close')
+  await page.tap('#leaders')
+  await page.waitForSelector('#rows li')
+  await check('#board')
+  await page.tap('#boardPlay')
+  await page.waitForSelector('#points')
+  await page.touchscreen.tap(200, 300)
+  await page.tap('#replay', { timeout: 45000 })
+  await page.waitForSelector('#retry')
+  await check('#card')
+  await page.tap('#retry')
+  await page.waitForSelector('#hud')
+  assert.deepEqual(errors, [])
+  console.log('Mobile rotation and touch checks passed')
+} finally {
+  await browser.close()
+  server.httpServer.close()
+}
